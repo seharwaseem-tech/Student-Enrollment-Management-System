@@ -101,7 +101,7 @@ department_catalog = {
         "Auditing & Assurance",
         "Taxation Systems",
         "Financial Markets"
-    ],
+    ], 
     "Medical & Life Sciences": [
         "Human Anatomy",
         "Biochemistry",
@@ -139,6 +139,8 @@ department_catalog = {
         "Social Media Strategy"
     ]
 }
+
+# test code
 
 # List of enrolled courses for the student
 enrolled_courses = []
