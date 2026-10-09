@@ -142,6 +142,8 @@ department_catalog = {
 
 # test code
 
+# hello
+
 # List of enrolled courses for the student
 enrolled_courses = []
 
