@@ -92,7 +92,7 @@ def drop_course():
 def main():
     while True:
         print("\n=== Student Enrollment System ===")
-        print("1. Search Courses Department-wise")
+        print("1. Search for your course")
         print("2. Enroll (Add Course)")
         print("3. Drop Course")
         print("4. View Enrolled Courses")
