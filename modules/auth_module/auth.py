@@ -1,7 +1,7 @@
 import sqlite3
 
 from flask import Blueprint, render_template, request
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from database import get_db
 
@@ -34,3 +34,23 @@ def signup():
         return "Account created successfully."
 
     return render_template("auth/signup.html")
+
+
+@auth_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_db()
+        user = conn.execute(
+            "SELECT * FROM users WHERE email = ?", (email,)
+        ).fetchone()
+        conn.close()
+
+        if user is None or not check_password_hash(user["password"], password):
+            return "Invalid email or password."
+
+        return f"Login successful. Welcome, {user['name']}!"
+
+    return render_template("auth/login.html")
