@@ -1,4 +1,9 @@
+import sqlite3
+
 from flask import Blueprint, render_template, request
+from werkzeug.security import generate_password_hash
+
+from database import get_db
 
 auth_bp = Blueprint("auth", __name__, template_folder="templates")
 
@@ -14,6 +19,18 @@ def signup():
         if password != confirm_password:
             return "Passwords do not match."
 
-        return f"Received: {name}, {email}"
+        conn = get_db()
+        try:
+            conn.execute(
+                "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
+                (name, email, generate_password_hash(password)),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError:
+            return "This email is already registered."
+        finally:
+            conn.close()
+
+        return "Account created successfully."
 
     return render_template("auth/signup.html")
