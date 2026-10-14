@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+</head>
+<body>
+    <h1>Student Sign Up</h1>
+
+    <form method="POST" action="/signup">
+        <label for="name">Full Name</label><br>
+        <input type="text" id="name" name="name" required><br><br>
+
+        <label for="email">Email</label><br>
+        <input type="email" id="email" name="email" required><br><br>
+
+        <label for="department">Department</label><br>
+        <select id="department" name="department" required>
+            <option value="">Select department</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Software Engineering">Software Engineering</option>
+            <option value="Electrical Engineering">Electrical Engineering</option>
+            <option value="Business Administration">Business Administration</option>
+        </select><br><br>
+
+        <label for="password">Password</label><br>
+        <input type="password" id="password" name="password" minlength="6" required><br><br>
+
+        <label for="confirm_password">Confirm Password</label><br>
+        <input type="password" id="confirm_password" name="confirm_password" minlength="6" required><br><br>
+
+        <button type="submit">Sign Up</button>
+    </form>
+</body>
+</html>
