@@ -19,8 +19,7 @@ def init_db():
             name TEXT NOT NULL,
             email TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL,
-            role TEXT NOT NULL DEFAULT 'student',
-            department TEXT
+            role TEXT NOT NULL DEFAULT 'student'
         )
     """)
     conn.commit()
