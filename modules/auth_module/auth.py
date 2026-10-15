@@ -1,6 +1,6 @@
 import sqlite3
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from database import get_db
@@ -51,6 +51,16 @@ def login():
         if user is None or not check_password_hash(user["password"], password):
             return "Invalid email or password."
 
-        return f"Login successful. Welcome, {user['name']}!"
+        session.clear()
+        session["user_id"] = user["id"]
+        session["name"] = user["name"]
+        session["role"] = user["role"]
+        return redirect(url_for("dashboard"))
 
     return render_template("auth/login.html")
+
+
+@auth_bp.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("auth.login"))
