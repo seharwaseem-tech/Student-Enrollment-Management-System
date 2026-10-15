@@ -1,6 +1,8 @@
 import sqlite3
 
-from flask import Blueprint, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint, flash, redirect, render_template, request, session, url_for
+)
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from database import get_db
@@ -17,7 +19,8 @@ def signup():
         confirm_password = request.form.get("confirm_password", "")
 
         if password != confirm_password:
-            return "Passwords do not match."
+            flash("Passwords do not match.", "error")
+            return render_template("auth/signup.html")
 
         conn = get_db()
         try:
@@ -27,11 +30,13 @@ def signup():
             )
             conn.commit()
         except sqlite3.IntegrityError:
-            return "This email is already registered."
+            flash("This email is already registered.", "error")
+            return render_template("auth/signup.html")
         finally:
             conn.close()
 
-        return "Account created successfully."
+        flash("Account created successfully. Please log in.", "success")
+        return redirect(url_for("auth.login"))
 
     return render_template("auth/signup.html")
 
@@ -49,7 +54,8 @@ def login():
         conn.close()
 
         if user is None or not check_password_hash(user["password"], password):
-            return "Invalid email or password."
+            flash("Invalid email or password.", "error")
+            return render_template("auth/login.html")
 
         session.clear()
         session["user_id"] = user["id"]
@@ -63,4 +69,5 @@ def login():
 @auth_bp.route("/logout")
 def logout():
     session.clear()
+    flash("You have been logged out.", "success")
     return redirect(url_for("auth.login"))

@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up</title>
-</head>
-<body>
+{% extends "base.html" %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
     <h1>Student Sign Up</h1>
 
     <form method="POST" action="/signup">
@@ -23,5 +20,6 @@
 
         <button type="submit">Sign Up</button>
     </form>
-</body>
-</html>
+
+    <p>Already have an account? <a href="/login">Login</a></p>
+{% endblock %}
