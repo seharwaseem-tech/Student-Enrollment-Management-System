@@ -1,6 +1,7 @@
-from flask import Flask, redirect, session, url_for
+from flask import Flask, session
 
 from modules.auth_module.auth import auth_bp
+from modules.auth_module.decorators import login_required
 
 app = Flask(__name__)
 app.secret_key = "dev-secret-key-change-before-final-submission"
@@ -15,10 +16,8 @@ def home():
 
 
 @app.route("/dashboard")
+@login_required
 def dashboard():
-    # Temporary check. A reusable decorator will replace this in the next step.
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
     return f"Dashboard: {session['name']} ({session['role']})"
 
 
