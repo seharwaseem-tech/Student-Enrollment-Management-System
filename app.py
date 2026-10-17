@@ -2,12 +2,14 @@ from flask import Flask, session
 
 from modules.auth_module.auth import auth_bp
 from modules.auth_module.decorators import login_required
+from modules.course_module.courses import course_bp
 
 app = Flask(__name__)
 app.secret_key = "dev-secret-key-change-before-final-submission"
 
 # Register module blueprints
 app.register_blueprint(auth_bp)
+app.register_blueprint(course_bp)
 
 
 @app.route("/")
