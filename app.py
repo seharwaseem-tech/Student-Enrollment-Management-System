@@ -1,0 +1,25 @@
+from flask import Flask, session
+
+from modules.auth_module.auth import auth_bp
+from modules.auth_module.decorators import login_required
+
+app = Flask(__name__)
+app.secret_key = "dev-secret-key-change-before-final-submission"
+
+# Register module blueprints
+app.register_blueprint(auth_bp)
+
+
+@app.route("/")
+def home():
+    return "Flask is running!"
+
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    return f"Dashboard: {session['name']} ({session['role']})"
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
