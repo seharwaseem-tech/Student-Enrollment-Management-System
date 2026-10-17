@@ -1,11 +1,9 @@
 from database import get_db
 
 conn = get_db()
-rows = conn.execute(
-    "SELECT name FROM sqlite_master WHERE type='table'"
-).fetchall()
+users = conn.execute("SELECT id, name, email, role FROM users").fetchall()
 
-for row in rows:
-    print(row["name"])
+for u in users:
+    print(u["id"], u["name"], u["email"], u["role"])
 
 conn.close()
