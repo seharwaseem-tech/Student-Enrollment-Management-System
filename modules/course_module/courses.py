@@ -1,4 +1,8 @@
-from flask import Blueprint, render_template, request
+import sqlite3
+
+from flask import (
+    Blueprint, flash, redirect, render_template, request, url_for
+)
 
 from database import get_db
 from modules.auth_module.decorators import admin_required
@@ -54,3 +58,71 @@ def course_list():
         selected_department=department_id,
         selected_level=level,
     )
+
+@course_bp.route("/courses/add", methods=["GET", "POST"])
+@admin_required
+def add_course():
+    """Show the add-course form and save a new course."""
+    conn = get_db()
+    departments = conn.execute(
+        "SELECT id, name FROM departments ORDER BY name"
+    ).fetchall()
+
+    if request.method == "POST":
+        course_code = request.form.get("course_code", "").strip().upper()
+        course_name = request.form.get("course_name", "").strip()
+        department_id = request.form.get("department_id", type=int)
+        level = request.form.get("level", "")
+        fee = request.form.get("fee", type=float)
+        capacity = request.form.get("capacity", type=int)
+
+        # Keep what the admin typed, so the form is refilled on error
+        form = {
+            "course_code": course_code,
+            "course_name": course_name,
+            "department_id": department_id,
+            "level": level,
+            "fee": request.form.get("fee", ""),
+            "capacity": request.form.get("capacity", ""),
+        }
+
+        error = None
+        if not course_code or not course_name:
+            error = "Course code and name are required."
+        elif not department_id:
+            error = "Please select a department."
+        elif level not in ("BS", "MS", "PhD"):
+            error = "Please select a valid level."
+        elif fee is None or fee < 0:
+            error = "Fee must be zero or more."
+        elif capacity is None or capacity <= 0:
+            error = "Capacity must be at least 1."
+
+        if error:
+            conn.close()
+            flash(error, "error")
+            return render_template(
+                "courses/add.html", departments=departments, form=form
+            )
+
+        try:
+            conn.execute(
+                "INSERT INTO courses "
+                "(course_code, course_name, department_id, level, fee, capacity) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (course_code, course_name, department_id, level, fee, capacity),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError:
+            flash(f"Course code '{course_code}' already exists.", "error")
+            return render_template(
+                "courses/add.html", departments=departments, form=form
+            )
+        finally:
+            conn.close()
+
+        flash("Course added successfully.", "success")
+        return redirect(url_for("courses.course_list"))
+
+    conn.close()
+    return render_template("courses/add.html", departments=departments, form={})

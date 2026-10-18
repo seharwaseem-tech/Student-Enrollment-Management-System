@@ -136,3 +136,28 @@ button:hover {
     margin-top: 0;
     padding: 10px 20px;
 }
+
+
+select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border: 1px solid #d8c9b2;
+    border-radius: 6px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    font-size: 15px;
+}
+
+.btn-link {
+    display: inline-block;
+    padding: 10px 16px;
+    background-color: #a67c52;
+    color: #ffffff;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.btn-link:hover {
+    background-color: #8a6340;
+}
