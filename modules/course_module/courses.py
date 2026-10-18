@@ -126,3 +126,57 @@ def add_course():
 
     conn.close()
     return render_template("courses/add.html", departments=departments, form={})
+
+@course_bp.route("/courses/<int:course_id>/edit", methods=["GET", "POST"])
+@admin_required
+def edit_course(course_id):
+    """Update fee and capacity of an active course."""
+    conn = get_db()
+    course = conn.execute("""
+        SELECT c.id, c.course_code, c.course_name, c.level,
+               c.fee, c.capacity,
+               d.name AS department,
+               (SELECT COUNT(*) FROM enrollments e
+                WHERE e.course_id = c.id AND e.status = 'active') AS enrolled
+        FROM courses c
+        JOIN departments d ON d.id = c.department_id
+        WHERE c.id = ? AND c.is_active = 1
+    """, (course_id,)).fetchone()
+
+    if course is None:
+        conn.close()
+        flash("Course not found.", "error")
+        return redirect(url_for("courses.course_list"))
+
+    if request.method == "POST":
+        fee = request.form.get("fee", type=float)
+        capacity = request.form.get("capacity", type=int)
+
+        error = None
+        if fee is None or fee < 0:
+            error = "Fee must be zero or more."
+        elif capacity is None or capacity <= 0:
+            error = "Capacity must be at least 1."
+        elif capacity < course["enrolled"]:
+            error = (
+                f"Capacity cannot be less than the {course['enrolled']} "
+                "students already enrolled."
+            )
+
+        if error:
+            conn.close()
+            flash(error, "error")
+            return render_template("courses/edit.html", course=course)
+
+        conn.execute(
+            "UPDATE courses SET fee = ?, capacity = ? WHERE id = ?",
+            (fee, capacity, course_id),
+        )
+        conn.commit()
+        conn.close()
+
+        flash("Course updated successfully.", "success")
+        return redirect(url_for("courses.course_list"))
+
+    conn.close()
+    return render_template("courses/edit.html", course=course)

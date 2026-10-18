@@ -37,6 +37,7 @@
                 <th>Level</th>
                 <th>Fee</th>
                 <th>Enrolled / Capacity</th>
+                <th>Action</th> <!-- Yahan naya header add ho gaya -->
             </tr>
         </thead>
         <tbody>
@@ -48,6 +49,7 @@
                 <td>{{ c.level }}</td>
                 <td>{{ "%.2f"|format(c.fee) }}</td>
                 <td>{{ c.enrolled }} / {{ c.capacity }}</td>
+                <td><a href="/admin/courses/{{ c.id }}/edit">Edit</a></td> <!-- Yahan har row ke sath Edit link add ho gaya -->
             </tr>
             {% endfor %}
         </tbody>
