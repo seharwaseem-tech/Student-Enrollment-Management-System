@@ -1,9 +1,13 @@
 from database import get_db
 
 conn = get_db()
-users = conn.execute("SELECT id, name, email, role FROM users").fetchall()
 
-for u in users:
-    print(u["id"], u["name"], u["email"], u["role"])
+tables = conn.execute(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+).fetchall()
+
+for t in tables:
+    count = conn.execute(f"SELECT COUNT(*) AS n FROM {t['name']}").fetchone()["n"]
+    print(f"{t['name']}: {count} rows")
 
 conn.close()
