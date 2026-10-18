@@ -6,6 +6,26 @@
 <div class="container container-wide">
     <h1>Courses</h1>
 
+    <form method="GET" action="/admin/courses" class="filter-form">
+        <select name="department_id">
+            <option value="">All Departments</option>
+            {% for d in departments %}
+            <option value="{{ d.id }}" {% if d.id == selected_department %}selected{% endif %}>
+                {{ d.name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <select name="level">
+            <option value="">All Levels</option>
+            {% for l in ["BS", "MS", "PhD"] %}
+            <option value="{{ l }}" {% if l == selected_level %}selected{% endif %}>{{ l }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Filter</button>
+    </form>
+
     {% if courses %}
     <table class="data-table">
         <thead>
@@ -13,6 +33,7 @@
                 <th>Code</th>
                 <th>Name</th>
                 <th>Department</th>
+                <th>Level</th>
                 <th>Fee</th>
                 <th>Enrolled / Capacity</th>
             </tr>
@@ -23,6 +44,7 @@
                 <td>{{ c.course_code }}</td>
                 <td>{{ c.course_name }}</td>
                 <td>{{ c.department }}</td>
+                <td>{{ c.level }}</td>
                 <td>{{ "%.2f"|format(c.fee) }}</td>
                 <td>{{ c.enrolled }} / {{ c.capacity }}</td>
             </tr>
@@ -30,7 +52,7 @@
         </tbody>
     </table>
     {% else %}
-    <p class="empty-text">No active courses yet.</p>
+    <p class="empty-text">No active courses found.</p>
     {% endif %}
 
     <p class="switch-text"><a href="/logout">Logout</a></p>
