@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Courses{% endblock %}
+
+{% block content %}
+<div class="container container-wide">
+    <h1>Courses</h1>
+
+    {% if courses %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Fee</th>
+                <th>Enrolled / Capacity</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in courses %}
+            <tr>
+                <td>{{ c.course_code }}</td>
+                <td>{{ c.course_name }}</td>
+                <td>{{ c.department }}</td>
+                <td>{{ "%.2f"|format(c.fee) }}</td>
+                <td>{{ c.enrolled }} / {{ c.capacity }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-text">No active courses yet.</p>
+    {% endif %}
+
+    <p class="switch-text"><a href="/logout">Logout</a></p>
+</div>
+{% endblock %}

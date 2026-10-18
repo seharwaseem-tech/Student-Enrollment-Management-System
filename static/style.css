@@ -87,3 +87,30 @@ button:hover {
     background-color: #f8e1df;
     color: #a3342b;
 }
+
+/* ---------- Admin pages ---------- */
+.container-wide {
+    max-width: 900px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0d3c0;
+}
+
+.data-table th {
+    background-color: #efe4d2;
+}
+
+.empty-text {
+    text-align: center;
+    margin-top: 20px;
+}
