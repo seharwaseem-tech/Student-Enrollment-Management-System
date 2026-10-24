@@ -47,15 +47,17 @@
                 <td>{{ c.course_name }}</td>
                 <td>{{ c.department }}</td>
                 <td>{{ c.level }}</td>
-                <td>{{ "%.2f"|format(c.fee) }}</td>
+                <td>{{ "{:,.0f}".format(c.fee) }}</td>
                 <td>{{ c.enrolled }} / {{ c.capacity }}</td>
                 <td>
-                    <a href="/admin/courses/{{ c.id }}/edit">Edit</a>
-                    <form method="POST" action="/admin/courses/{{ c.id }}/delete"
-                          class="inline-form"
-                          onsubmit="return confirm('Remove {{ c.course_code }}? Existing student records will be kept.');">
-                        <button type="submit" class="btn-danger">Delete</button>
-                    </form>
+                    <div class="action-buttons">
+                        <a href="/admin/courses/{{ c.id }}/edit" class="btn-small btn-edit">Edit</a>
+                        <form method="POST" action="/admin/courses/{{ c.id }}/delete"
+                              class="inline-form"
+                              onsubmit="return confirm('Remove {{ c.course_code }}? Existing student records will be kept.');">
+                            <button type="submit" class="btn-small btn-danger">Delete</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
@@ -65,7 +67,5 @@
     <p class="empty-text">No active courses found.</p>
     {% endif %}
 
-    
-</p>
 </div>
 {% endblock %}
