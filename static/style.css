@@ -209,3 +209,41 @@ select {
 .stat-label {
     margin-top: 6px;
 }
+
+/* ---------- Navbar ---------- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 30px;
+    background-color: #a67c52;
+    color: #ffffff;
+}
+
+.nav-brand {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.nav-links a {
+    color: #ffffff;
+    text-decoration: none;
+    margin-left: 22px;
+}
+
+.nav-links a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Polish ---------- */
+.container-wide {
+    margin-top: 30px;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f7efe1;
+}
+
+.alert {
+    max-width: 900px;
+}
