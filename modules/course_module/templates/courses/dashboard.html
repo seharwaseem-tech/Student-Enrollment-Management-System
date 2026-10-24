@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container container-wide">
+    <h1>Admin Dashboard</h1>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_courses }}</div>
+            <div class="stat-label">Active Courses</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_enrolled_students }}</div>
+            <div class="stat-label">Enrolled Students</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+    </div>
+
+    <p class="switch-text">
+        <a href="/admin/courses">Manage Courses</a> |
+        <a href="/logout">Logout</a>
+    </p>
+</div>
+{% endblock %}

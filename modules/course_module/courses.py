@@ -202,3 +202,34 @@ def delete_course(course_id):
 
     flash(f"Course {course['course_code']} has been removed.", "success")
     return redirect(url_for("courses.course_list"))
+
+@course_bp.route("/dashboard")
+@admin_required
+def dashboard():
+    """Summary statistics for the admin."""
+    conn = get_db()
+
+    total_courses = conn.execute(
+        "SELECT COUNT(*) AS n FROM courses WHERE is_active = 1"
+    ).fetchone()["n"]
+
+    # DISTINCT: a student enrolled in 3 courses is still 1 student
+    total_enrolled_students = conn.execute("""
+        SELECT COUNT(DISTINCT e.student_id) AS n
+        FROM enrollments e
+        JOIN courses c ON c.id = e.course_id
+        WHERE e.status = 'active' AND c.is_active = 1
+    """).fetchone()["n"]
+
+    total_users = conn.execute(
+        "SELECT COUNT(*) AS n FROM users"
+    ).fetchone()["n"]
+
+    conn.close()
+
+    return render_template(
+        "courses/dashboard.html",
+        total_courses=total_courses,
+        total_enrolled_students=total_enrolled_students,
+        total_users=total_users,
+    )

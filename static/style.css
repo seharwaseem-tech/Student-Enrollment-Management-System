@@ -184,3 +184,28 @@ select {
 .btn-danger:hover {
     background-color: #8f362d;
 }
+
+.stats-grid {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.stat-card {
+    flex: 1;
+    padding: 24px 16px;
+    text-align: center;
+    background-color: #efe4d2;
+    border: 1px solid #e0d3c0;
+    border-radius: 10px;
+}
+
+.stat-number {
+    font-size: 36px;
+    font-weight: bold;
+    color: #8a6340;
+}
+
+.stat-label {
+    margin-top: 6px;
+}
