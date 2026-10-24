@@ -37,7 +37,7 @@
                 <th>Level</th>
                 <th>Fee</th>
                 <th>Enrolled / Capacity</th>
-                <th>Action</th> <!-- Yahan naya header add ho gaya -->
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -49,7 +49,14 @@
                 <td>{{ c.level }}</td>
                 <td>{{ "%.2f"|format(c.fee) }}</td>
                 <td>{{ c.enrolled }} / {{ c.capacity }}</td>
-                <td><a href="/admin/courses/{{ c.id }}/edit">Edit</a></td> <!-- Yahan har row ke sath Edit link add ho gaya -->
+                <td>
+                    <a href="/admin/courses/{{ c.id }}/edit">Edit</a>
+                    <form method="POST" action="/admin/courses/{{ c.id }}/delete"
+                          class="inline-form"
+                          onsubmit="return confirm('Remove {{ c.course_code }}? Existing student records will be kept.');">
+                        <button type="submit" class="btn-danger">Delete</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </tbody>

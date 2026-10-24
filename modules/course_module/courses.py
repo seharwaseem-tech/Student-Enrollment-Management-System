@@ -180,3 +180,25 @@ def edit_course(course_id):
 
     conn.close()
     return render_template("courses/edit.html", course=course)
+
+@course_bp.route("/courses/<int:course_id>/delete", methods=["POST"])
+@admin_required
+def delete_course(course_id):
+    """Soft delete: mark the course inactive instead of removing it."""
+    conn = get_db()
+    course = conn.execute(
+        "SELECT course_code FROM courses WHERE id = ? AND is_active = 1",
+        (course_id,),
+    ).fetchone()
+
+    if course is None:
+        conn.close()
+        flash("Course not found.", "error")
+        return redirect(url_for("courses.course_list"))
+
+    conn.execute("UPDATE courses SET is_active = 0 WHERE id = ?", (course_id,))
+    conn.commit()
+    conn.close()
+
+    flash(f"Course {course['course_code']} has been removed.", "success")
+    return redirect(url_for("courses.course_list"))

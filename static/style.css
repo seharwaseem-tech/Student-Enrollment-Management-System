@@ -168,3 +168,19 @@ select {
     border-radius: 6px;
     line-height: 1.6;
 }
+
+.inline-form {
+    display: inline;
+}
+
+.btn-danger {
+    width: auto;
+    margin: 0 0 0 8px;
+    padding: 5px 12px;
+    font-size: 14px;
+    background-color: #b5483d;
+}
+
+.btn-danger:hover {
+    background-color: #8f362d;
+}
