@@ -120,3 +120,22 @@ def test_student_gets_403_on_admin_page(student_client):
 def test_admin_can_open_admin_page(admin_client):
     response = admin_client.get("/admin/courses")
     assert response.status_code == 200
+
+
+
+
+# ---------- Server-side validation ----------
+
+def test_signup_rejects_blank_name(client):
+    signup(client, name="   ")
+    assert get_user("new@test.com") is None
+
+
+def test_signup_rejects_short_password(client):
+    signup(client, password="123", confirm="123")
+    assert get_user("new@test.com") is None
+
+
+def test_signup_rejects_invalid_email(client):
+    signup(client, email="not-an-email")
+    assert get_user("not-an-email") is None
