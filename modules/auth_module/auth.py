@@ -91,3 +91,18 @@ def logout():
     session.clear()
     flash("You have been logged out.", "success")
     return redirect(url_for("auth.login"))
+
+
+
+@auth_bp.app_errorhandler(404)
+def page_not_found(error):
+    return render_template("error.html", code=404, message="Page not found."), 404
+
+
+@auth_bp.app_errorhandler(500)
+def server_error(error):
+    return render_template(
+        "error.html",
+        code=500,
+        message="Something went wrong on our side. Please try again.",
+    ), 500

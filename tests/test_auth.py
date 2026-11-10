@@ -139,3 +139,12 @@ def test_signup_rejects_short_password(client):
 def test_signup_rejects_invalid_email(client):
     signup(client, email="not-an-email")
     assert get_user("not-an-email") is None
+
+
+
+# ---------- Error handling ----------
+
+def test_unknown_page_shows_custom_404(client):
+    response = client.get("/this-page-does-not-exist")
+    assert response.status_code == 404
+    assert b"Page not found" in response.data
