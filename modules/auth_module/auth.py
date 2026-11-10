@@ -1,4 +1,5 @@
 import sqlite3
+import re
 
 from flask import (
     Blueprint, flash, redirect, render_template, request, session, url_for
@@ -9,6 +10,20 @@ from database import get_db
 
 auth_bp = Blueprint("auth", __name__, template_folder="templates")
 
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MIN_PASSWORD_LENGTH = 6
+
+
+def validate_signup(name, email, password):
+    """Return an error message if the signup data is invalid, otherwise None."""
+    if not name:
+        return "Name is required."
+    if not EMAIL_PATTERN.match(email):
+        return "Please enter a valid email address."
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
+    return None
+
 
 @auth_bp.route("/signup", methods=["GET", "POST"])
 def signup():
@@ -17,6 +32,11 @@ def signup():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
+
+        error = validate_signup(name, email, password)
+        if error:
+            flash(error, "error")
+            return render_template("auth/signup.html")
 
         if password != confirm_password:
             flash("Passwords do not match.", "error")
@@ -71,3 +91,18 @@ def logout():
     session.clear()
     flash("You have been logged out.", "success")
     return redirect(url_for("auth.login"))
+
+
+
+@auth_bp.app_errorhandler(404)
+def page_not_found(error):
+    return render_template("error.html", code=404, message="Page not found."), 404
+
+
+@auth_bp.app_errorhandler(500)
+def server_error(error):
+    return render_template(
+        "error.html",
+        code=500,
+        message="Something went wrong on our side. Please try again.",
+    ), 500
