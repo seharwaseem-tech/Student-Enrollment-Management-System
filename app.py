@@ -5,7 +5,7 @@ from modules.auth_module.decorators import login_required
 from modules.course_module.courses import course_bp
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-key-change-before-final-submission"
+app.config.from_object("config")
 
 # Register module blueprints
 app.register_blueprint(auth_bp)
