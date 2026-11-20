@@ -3,8 +3,8 @@ import sys
 from database import get_db
 
 # Usage:
-#   python test_enrollment.py add CS101 3    -> enroll 3 fake rows
-#   python test_enrollment.py remove CS101   -> remove them
+#   python seed_enrollment.py add CS101 3    -> enroll 3 fake rows
+#   python seed_enrollment.py remove CS101   -> remove them
 
 action = sys.argv[1]
 code = sys.argv[2]
