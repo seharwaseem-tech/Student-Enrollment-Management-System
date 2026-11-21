@@ -81,8 +81,6 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: staging
-    env:
-      SECRET_KEY: ci-staging-secret-key-not-for-production
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
