@@ -26,6 +26,7 @@
                 <th>Level</th>
                 <th>Fee</th>
                 <th>Seats</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -38,6 +39,17 @@
                 <td>{{ c['fee'] }}</td>
                 <td>
                     {% if c['seats_left'] > 0 %}{{ c['seats_left'] }} seats left{% else %}Full{% endif %}
+                </td>
+                <td>
+                    {% if c['is_enrolled'] %}
+                    <span>Enrolled</span>
+                    {% elif c['seats_left'] > 0 %}
+                    <form method="post" action="{{ url_for('student.enroll', course_id=c['id']) }}">
+                        <button type="submit">Enroll</button>
+                    </form>
+                    {% else %}
+                    -
+                    {% endif %}
                 </td>
             </tr>
             {% endfor %}

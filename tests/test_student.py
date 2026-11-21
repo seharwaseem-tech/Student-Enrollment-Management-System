@@ -89,3 +89,101 @@ def test_catalog_filters_by_department(student_client):
 
     assert b"CS101" in response.data
     assert b"BA101" not in response.data
+
+
+def get_student_id():
+    conn = sqlite3.connect(database.DB_NAME)
+    student_id = conn.execute("SELECT id FROM users WHERE email = 'student@test.com'").fetchone()[0]
+    conn.close()
+    return student_id
+
+
+def get_course_id(code):
+    conn = sqlite3.connect(database.DB_NAME)
+    course_id = conn.execute("SELECT id FROM courses WHERE course_code = ?", (code,)).fetchone()[0]
+    conn.close()
+    return course_id
+
+
+def count_active_enrollments(course_id, student_id):
+    conn = sqlite3.connect(database.DB_NAME)
+    count = conn.execute(
+        "SELECT COUNT(*) FROM enrollments WHERE course_id = ? AND student_id = ? AND status = 'active'",
+        (course_id, student_id),
+    ).fetchone()[0]
+    conn.close()
+    return count
+
+
+def test_student_can_enroll(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+
+    response = student_client.post(f"/student/enroll/{course_id}")
+
+    assert response.status_code == 302
+    assert count_active_enrollments(course_id, get_student_id()) == 1
+
+
+def test_student_cannot_enroll_twice(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+
+    student_client.post(f"/student/enroll/{course_id}")
+    student_client.post(f"/student/enroll/{course_id}")
+
+    assert count_active_enrollments(course_id, get_student_id()) == 1
+
+
+def test_student_cannot_enroll_in_full_course(student_client):
+    add_course("CS101", "Programming Basics", capacity=1)
+    course_id = get_course_id("CS101")
+    # another student takes the only seat
+    conn = sqlite3.connect(database.DB_NAME)
+    conn.execute("INSERT INTO users (name, email, password, role) VALUES ('Other', 'other@test.com', 'x', 'student')")
+    other_id = conn.execute("SELECT id FROM users WHERE email = 'other@test.com'").fetchone()[0]
+    conn.execute("INSERT INTO enrollments (student_id, course_id, status) VALUES (?, ?, 'active')", (other_id, course_id))
+    conn.commit()
+    conn.close()
+
+    student_client.post(f"/student/enroll/{course_id}")
+
+    assert count_active_enrollments(course_id, get_student_id()) == 0
+
+
+def test_student_cannot_enroll_in_inactive_course(student_client):
+    add_course("CS999", "Closed Course", is_active=0)
+    course_id = get_course_id("CS999")
+
+    student_client.post(f"/student/enroll/{course_id}")
+
+    assert count_active_enrollments(course_id, get_student_id()) == 0
+
+
+def test_seats_left_goes_down_after_enroll(student_client):
+    add_course("CS101", "Programming Basics", capacity=30)
+    course_id = get_course_id("CS101")
+
+    student_client.post(f"/student/enroll/{course_id}")
+    response = student_client.get("/student/courses")
+
+    assert b"29 seats left" in response.data
+
+
+def test_enroll_needs_login(client):
+    response = client.post("/student/enroll/1")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+
+def test_admin_cannot_enroll(admin_client):
+    response = admin_client.post("/student/enroll/1")
+
+    assert response.status_code == 403
+
+
+def test_enroll_does_not_work_with_get(student_client):
+    response = student_client.get("/student/enroll/1")
+
+    assert response.status_code == 405

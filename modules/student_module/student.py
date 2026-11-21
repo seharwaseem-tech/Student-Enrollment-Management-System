@@ -1,6 +1,6 @@
 import sqlite3
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 import database
 from modules.auth_module.decorators import student_required
@@ -24,17 +24,22 @@ def get_connection():
 def catalog():
     """Show active courses with seats left. Optional filter: ?department_id=1"""
     department_id = request.args.get("department_id", type=int)
+    student_id = session["user_id"]
 
     sql = """
         SELECT c.id, c.course_code, c.course_name, c.level, c.fee,
                d.name AS department_name,
-               c.capacity - COUNT(e.id) AS seats_left
+               c.capacity - COUNT(e.id) AS seats_left,
+               EXISTS (
+                   SELECT 1 FROM enrollments x
+                   WHERE x.course_id = c.id AND x.student_id = ? AND x.status = 'active'
+               ) AS is_enrolled
         FROM courses c
         JOIN departments d ON d.id = c.department_id
         LEFT JOIN enrollments e ON e.course_id = c.id AND e.status = 'active'
         WHERE c.is_active = 1
     """
-    params = []
+    params = [student_id]
     if department_id:
         sql += " AND c.department_id = ?"
         params.append(department_id)
@@ -51,3 +56,42 @@ def catalog():
         departments=departments,
         selected_department=department_id,
     )
+
+
+@student_bp.route("/enroll/<int:course_id>", methods=["POST"])
+@student_required
+def enroll(course_id):
+    """Enroll the logged-in student in a course (3 rules are checked first)."""
+    student_id = session["user_id"]
+    conn = get_connection()
+
+    course = conn.execute(
+        "SELECT id, capacity, is_active FROM courses WHERE id = ?", (course_id,)
+    ).fetchone()
+
+    if course is None or not course["is_active"]:
+        flash("This course is not available.", "error")
+    else:
+        already = conn.execute(
+            "SELECT id FROM enrollments WHERE student_id = ? AND course_id = ? AND status = 'active'",
+            (student_id, course_id),
+        ).fetchone()
+        taken = conn.execute(
+            "SELECT COUNT(*) FROM enrollments WHERE course_id = ? AND status = 'active'",
+            (course_id,),
+        ).fetchone()[0]
+
+        if already:
+            flash("You are already enrolled in this course.", "error")
+        elif taken >= course["capacity"]:
+            flash("Sorry, this course is full.", "error")
+        else:
+            conn.execute(
+                "INSERT INTO enrollments (student_id, course_id, status) VALUES (?, ?, 'active')",
+                (student_id, course_id),
+            )
+            conn.commit()
+            flash("Enrolled successfully.", "success")
+
+    conn.close()
+    return redirect(url_for("student.catalog"))
