@@ -5,5 +5,46 @@
 {% block content %}
 <div class="container container-wide">
     <h1>Course Catalog</h1>
+
+    <form method="get" action="{{ url_for('student.catalog') }}">
+        <select name="department_id">
+            <option value="">All departments</option>
+            {% for d in departments %}
+            <option value="{{ d['id'] }}" {% if selected_department == d['id'] %}selected{% endif %}>{{ d['name'] }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+
+    {% if courses %}
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Course</th>
+                <th>Department</th>
+                <th>Level</th>
+                <th>Fee</th>
+                <th>Seats</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in courses %}
+            <tr>
+                <td>{{ c['course_code'] }}</td>
+                <td>{{ c['course_name'] }}</td>
+                <td>{{ c['department_name'] }}</td>
+                <td>{{ c['level'] }}</td>
+                <td>{{ c['fee'] }}</td>
+                <td>
+                    {% if c['seats_left'] > 0 %}{{ c['seats_left'] }} seats left{% else %}Full{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No courses found.</p>
+    {% endif %}
 </div>
 {% endblock %}
