@@ -187,3 +187,129 @@ def test_enroll_does_not_work_with_get(student_client):
     response = student_client.get("/student/enroll/1")
 
     assert response.status_code == 405
+
+
+def get_enrollment_id(course_id, student_id):
+    conn = sqlite3.connect(database.DB_NAME)
+    enrollment_id = conn.execute(
+        "SELECT id FROM enrollments WHERE course_id = ? AND student_id = ? ORDER BY id DESC",
+        (course_id, student_id),
+    ).fetchone()[0]
+    conn.close()
+    return enrollment_id
+
+
+def get_enrollment_status(enrollment_id):
+    conn = sqlite3.connect(database.DB_NAME)
+    status = conn.execute("SELECT status FROM enrollments WHERE id = ?", (enrollment_id,)).fetchone()[0]
+    conn.close()
+    return status
+
+
+def add_other_student_enrollment(course_id, email):
+    """Make another student and enroll him; return his enrollment id."""
+    conn = sqlite3.connect(database.DB_NAME)
+    conn.execute(
+        "INSERT INTO users (name, email, password, role) VALUES ('Other', ?, 'x', 'student')", (email,)
+    )
+    other_id = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()[0]
+    conn.execute("INSERT INTO enrollments (student_id, course_id, status) VALUES (?, ?, 'active')", (other_id, course_id))
+    enrollment_id = conn.execute("SELECT id FROM enrollments WHERE student_id = ?", (other_id,)).fetchone()[0]
+    conn.commit()
+    conn.close()
+    return enrollment_id
+
+
+def test_my_courses_opens_for_student(student_client):
+    response = student_client.get("/student/my-courses")
+
+    assert response.status_code == 200
+    assert b"My Courses" in response.data
+
+
+def test_my_courses_shows_enrolled_course(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+    student_client.post(f"/student/enroll/{course_id}")
+
+    response = student_client.get("/student/my-courses")
+
+    assert b"CS101" in response.data
+
+
+def test_my_courses_hides_other_students_courses(student_client):
+    add_course("CS202", "Other Student Course")
+    add_other_student_enrollment(get_course_id("CS202"), "other1@test.com")
+
+    response = student_client.get("/student/my-courses")
+
+    assert response.status_code == 200
+    assert b"CS202" not in response.data
+
+
+def test_my_courses_needs_login(client):
+    response = client.get("/student/my-courses")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+
+def test_admin_cannot_open_my_courses(admin_client):
+    response = admin_client.get("/student/my-courses")
+
+    assert response.status_code == 403
+
+
+def test_student_can_drop_course(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+    student_client.post(f"/student/enroll/{course_id}")
+    enrollment_id = get_enrollment_id(course_id, get_student_id())
+
+    response = student_client.post(f"/student/drop/{enrollment_id}")
+
+    assert response.status_code == 302
+    assert count_active_enrollments(course_id, get_student_id()) == 0
+    # the record is kept (not deleted) so the history stays
+    assert get_enrollment_status(enrollment_id) == "dropped"
+
+
+def test_dropped_course_gives_seat_back(student_client):
+    add_course("CS101", "Programming Basics", capacity=30)
+    course_id = get_course_id("CS101")
+    student_client.post(f"/student/enroll/{course_id}")
+    enrollment_id = get_enrollment_id(course_id, get_student_id())
+    student_client.post(f"/student/drop/{enrollment_id}")
+
+    response = student_client.get("/student/courses")
+
+    assert b"30 seats left" in response.data
+
+
+def test_student_can_enroll_again_after_drop(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+    student_client.post(f"/student/enroll/{course_id}")
+    enrollment_id = get_enrollment_id(course_id, get_student_id())
+    student_client.post(f"/student/drop/{enrollment_id}")
+
+    student_client.post(f"/student/enroll/{course_id}")
+
+    assert count_active_enrollments(course_id, get_student_id()) == 1
+
+
+def test_student_cannot_drop_other_students_enrollment(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+    other_enrollment_id = add_other_student_enrollment(course_id, "other2@test.com")
+
+    response = student_client.post(f"/student/drop/{other_enrollment_id}")
+
+    assert response.status_code == 302
+    assert get_enrollment_status(other_enrollment_id) == "active"
+
+
+def test_drop_does_not_work_with_get(student_client):
+    response = student_client.get("/student/drop/1")
+
+    assert response.status_code == 405

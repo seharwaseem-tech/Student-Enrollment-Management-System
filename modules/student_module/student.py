@@ -95,3 +95,49 @@ def enroll(course_id):
 
     conn.close()
     return redirect(url_for("student.catalog"))
+
+
+@student_bp.route("/my-courses")
+@student_required
+def my_courses():
+    """List the courses the logged-in student is enrolled in."""
+    student_id = session["user_id"]
+    conn = get_connection()
+    courses = conn.execute(
+        """
+        SELECT e.id AS enrollment_id, e.enrolled_at,
+               c.course_code, c.course_name, c.level, c.fee,
+               d.name AS department_name
+        FROM enrollments e
+        JOIN courses c ON c.id = e.course_id
+        JOIN departments d ON d.id = c.department_id
+        WHERE e.student_id = ? AND e.status = 'active'
+        ORDER BY c.course_code
+        """,
+        (student_id,),
+    ).fetchall()
+    conn.close()
+    return render_template("student/my_courses.html", courses=courses)
+
+
+@student_bp.route("/drop/<int:enrollment_id>", methods=["POST"])
+@student_required
+def drop(enrollment_id):
+    """Drop one of the student's own active enrollments (the record is kept)."""
+    student_id = session["user_id"]
+    conn = get_connection()
+
+    enrollment = conn.execute(
+        "SELECT id FROM enrollments WHERE id = ? AND student_id = ? AND status = 'active'",
+        (enrollment_id, student_id),
+    ).fetchone()
+
+    if enrollment is None:
+        flash("Enrollment not found.", "error")
+    else:
+        conn.execute("UPDATE enrollments SET status = 'dropped' WHERE id = ?", (enrollment_id,))
+        conn.commit()
+        flash("Course dropped successfully.", "success")
+
+    conn.close()
+    return redirect(url_for("student.my_courses"))

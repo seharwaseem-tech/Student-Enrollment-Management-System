@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}My Courses{% endblock %}
+
+{% block content %}
+<div class="container container-wide">
+    <h1>My Courses</h1>
+
+    {% if courses %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Level</th>
+                <th>Fee</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in courses %}
+            <tr>
+                <td>{{ c['course_code'] }}</td>
+                <td>{{ c['course_name'] }}</td>
+                <td>{{ c['department_name'] }}</td>
+                <td>{{ c['level'] }}</td>
+                <td>{{ "{:,.0f}".format(c['fee']) }}</td>
+                                <td>
+                    <form method="POST" action="/student/drop/{{ c.enrollment_id }}"
+                          class="inline-form"
+                          onsubmit="return confirm('Drop this course?');">
+                        <button type="submit" class="btn-small btn-danger">Drop</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-text">You have not enrolled in any course yet.</p>
+    {% endif %}
+
+    <p><a class="btn-link" href="{{ url_for('student.catalog') }}">Browse Course Catalog</a></p>
+</div>
+{% endblock %}
