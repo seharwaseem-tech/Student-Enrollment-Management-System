@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Enroll{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Enroll in Course</h1>
+
+    <p>Are you sure you want to enroll in
+        <strong>{{ course['course_code'] }} - {{ course['course_name'] }}</strong>
+        (fee {{ "{:,.0f}".format(course['fee']) }})?</p>
+
+    <form method="POST" action="/student/enroll/{{ course['id'] }}" class="inline-form">
+        <button type="submit" class="btn-small btn-edit">Yes, enroll</button>
+    </form>
+    <a class="btn-link" href="/student/courses">Cancel</a>
+</div>
+{% endblock %}

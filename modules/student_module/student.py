@@ -19,6 +19,28 @@ def get_connection():
     return conn
 
 
+def check_enrollment_rules(conn, student_id, course):
+    """Return an error message if the student cannot enroll, otherwise None."""
+    if course is None or not course["is_active"]:
+        return "This course is not available."
+
+    already = conn.execute(
+        "SELECT id FROM enrollments WHERE student_id = ? AND course_id = ? AND status = 'active'",
+        (student_id, course["id"]),
+    ).fetchone()
+    if already:
+        return "You are already enrolled in this course."
+
+    taken = conn.execute(
+        "SELECT COUNT(*) FROM enrollments WHERE course_id = ? AND status = 'active'",
+        (course["id"],),
+    ).fetchone()[0]
+    if taken >= course["capacity"]:
+        return "Sorry, this course is full."
+
+    return None
+
+
 @student_bp.route("/courses")
 @student_required
 def catalog():
@@ -58,40 +80,46 @@ def catalog():
     )
 
 
+@student_bp.route("/enroll/<int:course_id>/confirm")
+@student_required
+def confirm_enroll(course_id):
+    """Ask the student 'Are you sure?' before enrolling (nothing is saved here)."""
+    student_id = session["user_id"]
+    conn = get_connection()
+    course = conn.execute(
+        "SELECT id, course_code, course_name, fee, capacity, is_active FROM courses WHERE id = ?",
+        (course_id,),
+    ).fetchone()
+    message = check_enrollment_rules(conn, student_id, course)
+    conn.close()
+
+    if message:
+        flash(message, "error")
+        return redirect(url_for("student.catalog"))
+
+    return render_template("student/confirm_enroll.html", course=course)
+
+
 @student_bp.route("/enroll/<int:course_id>", methods=["POST"])
 @student_required
 def enroll(course_id):
-    """Enroll the logged-in student in a course (3 rules are checked first)."""
+    """Enroll the logged-in student in a course (the 3 rules are checked first)."""
     student_id = session["user_id"]
     conn = get_connection()
-
     course = conn.execute(
         "SELECT id, capacity, is_active FROM courses WHERE id = ?", (course_id,)
     ).fetchone()
 
-    if course is None or not course["is_active"]:
-        flash("This course is not available.", "error")
+    message = check_enrollment_rules(conn, student_id, course)
+    if message:
+        flash(message, "error")
     else:
-        already = conn.execute(
-            "SELECT id FROM enrollments WHERE student_id = ? AND course_id = ? AND status = 'active'",
+        conn.execute(
+            "INSERT INTO enrollments (student_id, course_id, status) VALUES (?, ?, 'active')",
             (student_id, course_id),
-        ).fetchone()
-        taken = conn.execute(
-            "SELECT COUNT(*) FROM enrollments WHERE course_id = ? AND status = 'active'",
-            (course_id,),
-        ).fetchone()[0]
-
-        if already:
-            flash("You are already enrolled in this course.", "error")
-        elif taken >= course["capacity"]:
-            flash("Sorry, this course is full.", "error")
-        else:
-            conn.execute(
-                "INSERT INTO enrollments (student_id, course_id, status) VALUES (?, ?, 'active')",
-                (student_id, course_id),
-            )
-            conn.commit()
-            flash("Enrolled successfully.", "success")
+        )
+        conn.commit()
+        flash("Enrolled successfully.", "success")
 
     conn.close()
     return redirect(url_for("student.catalog"))
@@ -120,29 +148,6 @@ def my_courses():
     return render_template("student/my_courses.html", courses=courses)
 
 
-@student_bp.route("/drop/<int:enrollment_id>", methods=["POST"])
-@student_required
-def drop(enrollment_id):
-    """Drop one of the student's own active enrollments (the record is kept)."""
-    student_id = session["user_id"]
-    conn = get_connection()
-
-    enrollment = conn.execute(
-        "SELECT id FROM enrollments WHERE id = ? AND student_id = ? AND status = 'active'",
-        (enrollment_id, student_id),
-    ).fetchone()
-
-    if enrollment is None:
-        flash("Enrollment not found.", "error")
-    else:
-        conn.execute("UPDATE enrollments SET status = 'dropped' WHERE id = ?", (enrollment_id,))
-        conn.commit()
-        flash("Course dropped successfully.", "success")
-
-    conn.close()
-    return redirect(url_for("student.my_courses"))
-
-
 @student_bp.route("/drop/<int:enrollment_id>/confirm")
 @student_required
 def confirm_drop(enrollment_id):
@@ -165,3 +170,26 @@ def confirm_drop(enrollment_id):
         return redirect(url_for("student.my_courses"))
 
     return render_template("student/confirm_drop.html", course=course)
+
+
+@student_bp.route("/drop/<int:enrollment_id>", methods=["POST"])
+@student_required
+def drop(enrollment_id):
+    """Drop one of the student's own active enrollments (the record is kept)."""
+    student_id = session["user_id"]
+    conn = get_connection()
+
+    enrollment = conn.execute(
+        "SELECT id FROM enrollments WHERE id = ? AND student_id = ? AND status = 'active'",
+        (enrollment_id, student_id),
+    ).fetchone()
+
+    if enrollment is None:
+        flash("Enrollment not found.", "error")
+    else:
+        conn.execute("UPDATE enrollments SET status = 'dropped' WHERE id = ?", (enrollment_id,))
+        conn.commit()
+        flash("Course dropped successfully.", "success")
+
+    conn.close()
+    return redirect(url_for("student.my_courses"))
