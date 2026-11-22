@@ -1,6 +1,6 @@
 """Main file: creates the Flask app and registers the modules."""
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, session, url_for
 
 from modules.auth_module.auth import auth_bp
 from modules.auth_module.decorators import login_required
@@ -18,8 +18,10 @@ app.register_blueprint(student_bp)
 
 @app.route("/")
 def home():
-    """Show a simple message that the application is running."""
-    return "Flask is running!"
+    """Root page: welcome page, or the dashboard if the user is logged in."""
+    if "user_id" in session:
+        return redirect(url_for("dashboard"))
+    return render_template("home.html")
 
 
 @app.route("/dashboard")
