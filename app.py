@@ -1,4 +1,4 @@
-from flask import Flask, session
+from flask import Flask, render_template, session
 
 from modules.auth_module.auth import auth_bp
 from modules.auth_module.decorators import login_required
@@ -22,7 +22,7 @@ def home():
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    return f"Dashboard: {session['name']} ({session['role']})"
+    return render_template("dashboard.html")
 
 
 if __name__ == "__main__":

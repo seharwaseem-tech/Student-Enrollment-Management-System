@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container container-wide">
+    <h1>Dashboard: {{ session['name'] }} ({{ session['role'] }})</h1>
+
+    {% if session['role'] == 'student' %}
+    <p>Welcome! What would you like to do?</p>
+    <p><a class="btn-link" href="/student/courses">Browse Course Catalog</a></p>
+    <p><a class="btn-link" href="/student/my-courses">My Courses</a></p>
+    {% else %}
+    <p>Welcome! What would you like to do?</p>
+    <p><a class="btn-link" href="/admin/dashboard">Open Admin Dashboard</a></p>
+    <p><a class="btn-link" href="/admin/courses">Manage Courses</a></p>
+    {% endif %}
+</div>
+{% endblock %}
