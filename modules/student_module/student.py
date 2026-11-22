@@ -1,3 +1,5 @@
+"""Module 3: student routes (course catalog, enroll, My Courses and drop)."""
+
 import sqlite3
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
@@ -14,6 +16,7 @@ student_bp = Blueprint(
 
 
 def get_connection():
+    """Open the database and return rows that can be read by column name."""
     conn = sqlite3.connect(database.DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
