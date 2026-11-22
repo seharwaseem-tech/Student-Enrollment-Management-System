@@ -18,7 +18,16 @@
             <a href="/logout">Logout ({{ session.get('name') }})</a>
         </div>
     </nav>
-{% endif %}
+    {% elif session.get('role') == 'student' %}
+    <nav class="navbar">
+        <span class="nav-brand">Student Enrollment System</span>
+        <div class="nav-links">
+            <a href="/student/courses">Course Catalog</a>
+            <a href="/student/my-courses">My Courses</a>
+            <a href="/logout">Logout ({{ session.get('name') }})</a>
+        </div>
+    </nav>
+    {% endif %}
 
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}

@@ -1,0 +1,167 @@
+import sqlite3
+
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+
+import database
+from modules.auth_module.decorators import student_required
+
+student_bp = Blueprint(
+    "student",
+    __name__,
+    url_prefix="/student",
+    template_folder="templates",
+)
+
+
+def get_connection():
+    conn = sqlite3.connect(database.DB_NAME)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+@student_bp.route("/courses")
+@student_required
+def catalog():
+    """Show active courses with seats left. Optional filter: ?department_id=1"""
+    department_id = request.args.get("department_id", type=int)
+    student_id = session["user_id"]
+
+    sql = """
+        SELECT c.id, c.course_code, c.course_name, c.level, c.fee,
+               d.name AS department_name,
+               c.capacity - COUNT(e.id) AS seats_left,
+               EXISTS (
+                   SELECT 1 FROM enrollments x
+                   WHERE x.course_id = c.id AND x.student_id = ? AND x.status = 'active'
+               ) AS is_enrolled
+        FROM courses c
+        JOIN departments d ON d.id = c.department_id
+        LEFT JOIN enrollments e ON e.course_id = c.id AND e.status = 'active'
+        WHERE c.is_active = 1
+    """
+    params = [student_id]
+    if department_id:
+        sql += " AND c.department_id = ?"
+        params.append(department_id)
+    sql += " GROUP BY c.id ORDER BY c.course_code"
+
+    conn = get_connection()
+    courses = conn.execute(sql, params).fetchall()
+    departments = conn.execute("SELECT id, name FROM departments ORDER BY name").fetchall()
+    conn.close()
+
+    return render_template(
+        "student/catalog.html",
+        courses=courses,
+        departments=departments,
+        selected_department=department_id,
+    )
+
+
+@student_bp.route("/enroll/<int:course_id>", methods=["POST"])
+@student_required
+def enroll(course_id):
+    """Enroll the logged-in student in a course (3 rules are checked first)."""
+    student_id = session["user_id"]
+    conn = get_connection()
+
+    course = conn.execute(
+        "SELECT id, capacity, is_active FROM courses WHERE id = ?", (course_id,)
+    ).fetchone()
+
+    if course is None or not course["is_active"]:
+        flash("This course is not available.", "error")
+    else:
+        already = conn.execute(
+            "SELECT id FROM enrollments WHERE student_id = ? AND course_id = ? AND status = 'active'",
+            (student_id, course_id),
+        ).fetchone()
+        taken = conn.execute(
+            "SELECT COUNT(*) FROM enrollments WHERE course_id = ? AND status = 'active'",
+            (course_id,),
+        ).fetchone()[0]
+
+        if already:
+            flash("You are already enrolled in this course.", "error")
+        elif taken >= course["capacity"]:
+            flash("Sorry, this course is full.", "error")
+        else:
+            conn.execute(
+                "INSERT INTO enrollments (student_id, course_id, status) VALUES (?, ?, 'active')",
+                (student_id, course_id),
+            )
+            conn.commit()
+            flash("Enrolled successfully.", "success")
+
+    conn.close()
+    return redirect(url_for("student.catalog"))
+
+
+@student_bp.route("/my-courses")
+@student_required
+def my_courses():
+    """List the courses the logged-in student is enrolled in."""
+    student_id = session["user_id"]
+    conn = get_connection()
+    courses = conn.execute(
+        """
+        SELECT e.id AS enrollment_id, e.enrolled_at,
+               c.course_code, c.course_name, c.level, c.fee,
+               d.name AS department_name
+        FROM enrollments e
+        JOIN courses c ON c.id = e.course_id
+        JOIN departments d ON d.id = c.department_id
+        WHERE e.student_id = ? AND e.status = 'active'
+        ORDER BY c.course_code
+        """,
+        (student_id,),
+    ).fetchall()
+    conn.close()
+    return render_template("student/my_courses.html", courses=courses)
+
+
+@student_bp.route("/drop/<int:enrollment_id>", methods=["POST"])
+@student_required
+def drop(enrollment_id):
+    """Drop one of the student's own active enrollments (the record is kept)."""
+    student_id = session["user_id"]
+    conn = get_connection()
+
+    enrollment = conn.execute(
+        "SELECT id FROM enrollments WHERE id = ? AND student_id = ? AND status = 'active'",
+        (enrollment_id, student_id),
+    ).fetchone()
+
+    if enrollment is None:
+        flash("Enrollment not found.", "error")
+    else:
+        conn.execute("UPDATE enrollments SET status = 'dropped' WHERE id = ?", (enrollment_id,))
+        conn.commit()
+        flash("Course dropped successfully.", "success")
+
+    conn.close()
+    return redirect(url_for("student.my_courses"))
+
+
+@student_bp.route("/drop/<int:enrollment_id>/confirm")
+@student_required
+def confirm_drop(enrollment_id):
+    """Ask the student 'Are you sure?' before dropping a course."""
+    student_id = session["user_id"]
+    conn = get_connection()
+    course = conn.execute(
+        """
+        SELECT e.id AS enrollment_id, c.course_code, c.course_name
+        FROM enrollments e
+        JOIN courses c ON c.id = e.course_id
+        WHERE e.id = ? AND e.student_id = ? AND e.status = 'active'
+        """,
+        (enrollment_id, student_id),
+    ).fetchone()
+    conn.close()
+
+    if course is None:
+        flash("Enrollment not found.", "error")
+        return redirect(url_for("student.my_courses"))
+
+    return render_template("student/confirm_drop.html", course=course)
