@@ -46,9 +46,7 @@
                     {% if c['is_enrolled'] %}
                     <strong>Enrolled</strong>
                     {% elif c['seats_left'] > 0 %}
-                    <form method="POST" action="{{ url_for('student.enroll', course_id=c['id']) }}" class="inline-form">
-                        <button type="submit" class="btn-small btn-edit">Enroll</button>
-                    </form>
+                    <a href="/student/enroll/{{ c['id'] }}/confirm" class="btn-small btn-edit">Enroll</a>
                     {% else %}
                     -
                     {% endif %}

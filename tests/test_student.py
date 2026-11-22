@@ -343,3 +343,67 @@ def test_drop_confirmation_needs_login(client):
 
     assert response.status_code == 302
     assert "/login" in response.headers["Location"]
+
+
+def test_enroll_confirmation_page_shows_course(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+
+    response = student_client.get(f"/student/enroll/{course_id}/confirm")
+
+    assert response.status_code == 200
+    assert b"Are you sure" in response.data
+    assert b"CS101" in response.data
+
+
+def test_enroll_confirmation_page_does_not_enroll(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+
+    response = student_client.get(f"/student/enroll/{course_id}/confirm")
+
+    # only asking the question: nothing is saved yet
+    assert response.status_code == 200
+    assert count_active_enrollments(course_id, get_student_id()) == 0
+
+
+def test_enroll_confirmation_needs_login(client):
+    response = client.get("/student/enroll/1/confirm")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+
+def test_admin_cannot_open_enroll_confirmation(admin_client):
+    response = admin_client.get("/student/enroll/1/confirm")
+
+    assert response.status_code == 403
+
+
+def test_enroll_confirmation_refused_for_inactive_course(student_client):
+    add_course("CS999", "Closed Course", is_active=0)
+    course_id = get_course_id("CS999")
+
+    response = student_client.get(f"/student/enroll/{course_id}/confirm")
+
+    assert response.status_code == 302
+
+
+def test_enroll_confirmation_refused_when_already_enrolled(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+    student_client.post(f"/student/enroll/{course_id}")
+
+    response = student_client.get(f"/student/enroll/{course_id}/confirm")
+
+    assert response.status_code == 302
+
+
+def test_enroll_confirmation_refused_when_course_is_full(student_client):
+    add_course("CS101", "Programming Basics", capacity=1)
+    course_id = get_course_id("CS101")
+    add_other_student_enrollment(course_id, "other4@test.com")
+
+    response = student_client.get(f"/student/enroll/{course_id}/confirm")
+
+    assert response.status_code == 302
