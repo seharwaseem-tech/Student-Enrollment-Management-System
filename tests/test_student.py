@@ -313,3 +313,33 @@ def test_drop_does_not_work_with_get(student_client):
     response = student_client.get("/student/drop/1")
 
     assert response.status_code == 405
+
+
+def test_drop_confirmation_page_shows_course(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+    student_client.post(f"/student/enroll/{course_id}")
+    enrollment_id = get_enrollment_id(course_id, get_student_id())
+
+    response = student_client.get(f"/student/drop/{enrollment_id}/confirm")
+
+    assert response.status_code == 200
+    assert b"Are you sure" in response.data
+    assert b"CS101" in response.data
+
+
+def test_cannot_open_confirmation_for_other_students_enrollment(student_client):
+    add_course("CS101", "Programming Basics")
+    course_id = get_course_id("CS101")
+    other_enrollment_id = add_other_student_enrollment(course_id, "other3@test.com")
+
+    response = student_client.get(f"/student/drop/{other_enrollment_id}/confirm")
+
+    assert response.status_code == 302
+
+
+def test_drop_confirmation_needs_login(client):
+    response = client.get("/student/drop/1/confirm")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]

@@ -26,12 +26,8 @@
                 <td>{{ c['department_name'] }}</td>
                 <td>{{ c['level'] }}</td>
                 <td>{{ "{:,.0f}".format(c['fee']) }}</td>
-                                <td>
-                    <form method="POST" action="/student/drop/{{ c.enrollment_id }}"
-                          class="inline-form"
-                          onsubmit="return confirm('Drop this course?');">
-                        <button type="submit" class="btn-small btn-danger">Drop</button>
-                    </form>
+                <td>
+                    <a href="/student/drop/{{ c.enrollment_id }}/confirm" class="btn-small btn-danger">Drop</a>
                 </td>
             </tr>
             {% endfor %}

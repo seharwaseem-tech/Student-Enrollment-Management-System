@@ -141,3 +141,27 @@ def drop(enrollment_id):
 
     conn.close()
     return redirect(url_for("student.my_courses"))
+
+
+@student_bp.route("/drop/<int:enrollment_id>/confirm")
+@student_required
+def confirm_drop(enrollment_id):
+    """Ask the student 'Are you sure?' before dropping a course."""
+    student_id = session["user_id"]
+    conn = get_connection()
+    course = conn.execute(
+        """
+        SELECT e.id AS enrollment_id, c.course_code, c.course_name
+        FROM enrollments e
+        JOIN courses c ON c.id = e.course_id
+        WHERE e.id = ? AND e.student_id = ? AND e.status = 'active'
+        """,
+        (enrollment_id, student_id),
+    ).fetchone()
+    conn.close()
+
+    if course is None:
+        flash("Enrollment not found.", "error")
+        return redirect(url_for("student.my_courses"))
+
+    return render_template("student/confirm_drop.html", course=course)
