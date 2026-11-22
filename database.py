@@ -1,3 +1,5 @@
+"""Creates the database tables for the whole project."""
+
 import sqlite3
 
 DB_NAME = "enrollment.db"
