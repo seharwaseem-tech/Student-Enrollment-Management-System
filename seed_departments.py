@@ -1,3 +1,5 @@
+"""Adds the starting list of departments to the database."""
+
 from database import get_db, init_db
 
 # (department, allowed Intermediate backgrounds, minimum % for BS)

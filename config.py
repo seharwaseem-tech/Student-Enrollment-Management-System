@@ -1,3 +1,5 @@
+"""Application settings (secret key and other configuration)."""
+
 import os
 
 # Secret key used to sign session cookies.

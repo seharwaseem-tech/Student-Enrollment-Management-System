@@ -1,3 +1,5 @@
+"""Module 1: login_required, admin_required and student_required decorators."""
+
 from functools import wraps
 
 from flask import redirect, session, url_for
