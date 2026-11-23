@@ -14,6 +14,8 @@ student_bp = Blueprint(
     template_folder="templates",
 )
 
+LEVELS = ("BS", "MS", "PhD")
+
 
 def get_connection():
     """Open the database and return rows that can be read by column name."""
@@ -47,8 +49,9 @@ def check_enrollment_rules(conn, student_id, course):
 @student_bp.route("/courses")
 @student_required
 def catalog():
-    """Show active courses with seats left. Optional filter: ?department_id=1"""
+    """Show active courses with seats left. Filters: ?department_id=1 and ?level=MS"""
     department_id = request.args.get("department_id", type=int)
+    level = request.args.get("level", "")
     student_id = session["user_id"]
 
     sql = """
@@ -68,6 +71,9 @@ def catalog():
     if department_id:
         sql += " AND c.department_id = ?"
         params.append(department_id)
+    if level in LEVELS:
+        sql += " AND c.level = ?"
+        params.append(level)
     sql += " GROUP BY c.id ORDER BY c.course_code"
 
     conn = get_connection()
@@ -80,6 +86,8 @@ def catalog():
         courses=courses,
         departments=departments,
         selected_department=department_id,
+        levels=LEVELS,
+        selected_level=level,
     )
 
 

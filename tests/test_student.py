@@ -10,13 +10,13 @@ import sqlite3
 import database
 
 
-def add_course(code, name, department_id=1, capacity=30, is_active=1):
+def add_course(code, name, department_id=1, capacity=30, is_active=1, level="BS"):
     """Put one course straight into the test database."""
     conn = sqlite3.connect(database.DB_NAME)
     conn.execute(
         "INSERT INTO courses (course_code, course_name, department_id, level, fee, capacity, is_active) "
-        "VALUES (?, ?, ?, 'BS', 5000, ?, ?)",
-        (code, name, department_id, capacity, is_active),
+        "VALUES (?, ?, ?, ?, 5000, ?, ?)",
+        (code, name, department_id, level, capacity, is_active),
     )
     conn.commit()
     conn.close()
@@ -407,3 +407,44 @@ def test_enroll_confirmation_refused_when_course_is_full(student_client):
     response = student_client.get(f"/student/enroll/{course_id}/confirm")
 
     assert response.status_code == 302
+
+
+def test_catalog_has_level_dropdown(student_client):
+    response = student_client.get("/student/courses")
+    assert b'name="level"' in response.data
+
+
+def test_catalog_level_filter_shows_only_that_level(student_client):
+    add_course("BS101", "Bachelor Course", level="BS")
+    add_course("MS101", "Master Course", level="MS")
+    response = student_client.get("/student/courses?level=MS")
+    assert response.status_code == 200
+    assert b"Master Course" in response.data
+    assert b"Bachelor Course" not in response.data
+
+
+def test_catalog_shows_all_levels_without_filter(student_client):
+    add_course("BS101", "Bachelor Course", level="BS")
+    add_course("MS101", "Master Course", level="MS")
+    response = student_client.get("/student/courses")
+    assert b"Bachelor Course" in response.data
+    assert b"Master Course" in response.data
+
+
+def test_catalog_unknown_level_is_ignored(student_client):
+    add_course("BS101", "Bachelor Course", level="BS")
+    add_course("MS101", "Master Course", level="MS")
+    response = student_client.get("/student/courses?level=XYZ")
+    assert response.status_code == 200
+    assert b"Bachelor Course" in response.data
+    assert b"Master Course" in response.data
+
+
+def test_catalog_department_and_level_filters_work_together(student_client):
+    add_course("BS201", "CS Bachelor", department_id=1, level="BS")
+    add_course("BS202", "Other Dept Bachelor", department_id=2, level="BS")
+    add_course("MS201", "CS Master", department_id=1, level="MS")
+    response = student_client.get("/student/courses?department_id=1&level=BS")
+    assert b"CS Bachelor" in response.data
+    assert b"Other Dept Bachelor" not in response.data
+    assert b"CS Master" not in response.data
