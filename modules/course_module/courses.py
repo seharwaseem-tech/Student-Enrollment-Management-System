@@ -1,3 +1,5 @@
+"""Admin course management: list, add, edit, soft delete and dashboard."""
+
 import sqlite3
 
 from flask import (

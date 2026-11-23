@@ -1,3 +1,5 @@
+"""Helper script that adds or removes fake enrollments for testing."""
+
 import sys
 
 from database import get_db
