@@ -1,3 +1,5 @@
+"""Helper script that lists every course with its is_active value."""
+
 from database import get_db
 
 conn = get_db()

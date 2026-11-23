@@ -1,3 +1,5 @@
+"""Helper script that prints how many rows each table has."""
+
 from database import get_db
 
 conn = get_db()
