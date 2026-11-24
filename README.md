@@ -1,3 +1,4 @@
+development
 # Student Enrollment Management System
 
 A web application where students enroll in courses by department and an admin
@@ -55,3 +56,4 @@ See `CHANGELOG.md`. Releases are created by pushing a tag such as `v1.0`.
 ## Team
 
 Samia Sohail and Sehar Waseem
+
