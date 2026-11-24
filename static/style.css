@@ -1,0 +1,89 @@
+/* ---------- Base ---------- */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5efe6;
+    color: #3b3228;
+    margin: 0;
+}
+
+a {
+    color: #8a6340;
+}
+
+/* ---------- Card (login / signup box) ---------- */
+.container {
+    max-width: 420px;
+    margin: 60px auto;
+    padding: 30px;
+    background-color: #fffaf2;
+    border: 1px solid #e0d3c0;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(90, 70, 40, 0.1);
+}
+
+h1 {
+    margin-top: 0;
+    text-align: center;
+}
+
+/* ---------- Forms ---------- */
+label {
+    display: block;
+    margin-top: 14px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border: 1px solid #d8c9b2;
+    border-radius: 6px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #a67c52;
+}
+
+button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 12px;
+    background-color: #a67c52;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #8a6340;
+}
+
+.switch-text {
+    margin-top: 18px;
+    text-align: center;
+}
+
+/* ---------- Flash messages ---------- */
+.alert {
+    max-width: 420px;
+    margin: 20px auto 0;
+    padding: 12px 16px;
+    border-radius: 6px;
+}
+
+.alert-success {
+    background-color: #e3f1e0;
+    color: #2f6b2a;
+}
+
+.alert-error {
+    background-color: #f8e1df;
+    color: #a3342b;
+}
