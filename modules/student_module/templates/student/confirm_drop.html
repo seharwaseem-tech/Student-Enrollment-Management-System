@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Drop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Drop Course</h1>
+
+    <p>Are you sure you want to drop
+        <strong>{{ course['course_code'] }} - {{ course['course_name'] }}</strong>?</p>
+
+    <form method="POST" action="/student/drop/{{ course['enrollment_id'] }}" class="inline-form">
+        <button type="submit" class="btn-small btn-danger">Yes, drop course</button>
+    </form>
+    <a class="btn-link" href="/student/my-courses">Cancel</a>
+</div>
+{% endblock %}

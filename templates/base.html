@@ -8,6 +8,27 @@
 </head>
 <body>
 
+    {% if session.get('role') == 'admin' %}
+    <nav class="navbar">
+        <span class="nav-brand">Student Enrollment System</span>
+        <div class="nav-links">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/courses">Courses</a>
+            <a href="/admin/courses/add">Add Course</a>
+            <a href="/logout">Logout ({{ session.get('name') }})</a>
+        </div>
+    </nav>
+    {% elif session.get('role') == 'student' %}
+    <nav class="navbar">
+        <span class="nav-brand">Student Enrollment System</span>
+        <div class="nav-links">
+            <a href="/student/courses">Course Catalog</a>
+            <a href="/student/my-courses">My Courses</a>
+            <a href="/logout">Logout ({{ session.get('name') }})</a>
+        </div>
+    </nav>
+    {% endif %}
+
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
