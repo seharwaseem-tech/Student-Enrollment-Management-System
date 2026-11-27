@@ -1,13 +1,14 @@
-name: CI/CD Pipeline
+name: Staging Pipeline (development)
 
-# development branch  = staging
-# main branch + tag   = production release
+# This file is for the development branch only.
+#   Pull request into development : build and test
+#   Push / merge into development : build and test, package, deploy to staging
+# Production is in production.yml (main branch and version tags).
 on:
   push:
-    branches: [development, main]
-    tags: ['v*']
+    branches: [development]
   pull_request:
-    branches: [development, main]
+    branches: [development]
 
 permissions:
   contents: read
@@ -45,6 +46,7 @@ jobs:
 
   # ---------------------------------------------------------------
   # STAGE 2: package the tested code into one versioned artifact.
+  # Only after a merge (push) into development.
   # ---------------------------------------------------------------
   package:
     name: Package artifact
@@ -71,9 +73,9 @@ jobs:
           path: dist/*.zip
 
   # ---------------------------------------------------------------
-  # STAGE 3: staging. The SAME artifact is unpacked, started and
-  # checked with smoke tests. Staging is a temporary environment on
-  # the GitHub runner (our project has no separate server).
+  # STAGE 3: staging. The artifact is unpacked, started and checked
+  # with the smoke test. Staging is a temporary environment on the
+  # GitHub runner (our project has no separate server).
   # ---------------------------------------------------------------
   deploy-staging:
     name: Deploy to staging
@@ -129,35 +131,3 @@ jobs:
       - name: Show the application log (only if something failed)
         if: failure()
         run: cat staging/app.log
-
-  # ---------------------------------------------------------------
-  # STAGE 4: production release. Runs only for a version tag (v1.0,
-  # v1.1, v2.0 ...). The "production" environment can require a
-  # manual approval (Settings > Environments > production).
-  # ---------------------------------------------------------------
-  release-production:
-    name: Release to production
-    needs: deploy-staging
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    environment: production
-    permissions:
-      contents: write
-    steps:
-      - name: Download the tested artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: release-package
-          path: dist
-
-      - name: Create the GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.zip
-          generate_release_notes: true
-
-      - name: Record the release
-        run: |
-          echo "Version : ${GITHUB_REF_NAME}"
-          echo "Commit  : ${GITHUB_SHA}"
-          echo "Build   : ${GITHUB_RUN_NUMBER}"

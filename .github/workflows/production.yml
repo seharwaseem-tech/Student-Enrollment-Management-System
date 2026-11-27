@@ -1,0 +1,104 @@
+name: Production Pipeline (main)
+
+# This file is for the main branch and release tags only.
+#   Pull request into main        : build and test
+#   Push / merge into main        : build and test
+#   Tag v1.0, v1.1, v2.0 ...      : build and test, package, release to production
+# Staging is in staging.yml (development branch).
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------
+  # STAGE 1 (CI): build, lint and test. Runs on every push and PR.
+  # ---------------------------------------------------------------
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest flake8
+
+      - name: Lint (stop on serious errors)
+        run: flake8 . --exclude=venv,.venv,__pycache__ --select=E9,F63,F7,F82 --show-source
+
+      - name: Lint (style report, does not stop the pipeline)
+        run: flake8 . --exclude=venv,.venv,__pycache__ --max-line-length=100 --exit-zero --statistics
+
+      - name: Run automated tests (pytest)
+        run: pytest tests -v
+
+  # ---------------------------------------------------------------
+  # STAGE 2: package the tested code. Only for a version tag.
+  # ---------------------------------------------------------------
+  package:
+    name: Package artifact
+    needs: build-and-test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Create the zip package (tracked files only)
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=student-enrollment-system/ \
+            -o "dist/student-enrollment-system-${GITHUB_REF_NAME}.zip" HEAD
+          echo "Package created for ${GITHUB_REF_NAME}"
+          ls -l dist
+
+      - name: Store the artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-package
+          path: dist/*.zip
+
+  # ---------------------------------------------------------------
+  # STAGE 3: production release. The "production" environment can
+  # require a manual approval (Settings > Environments > production).
+  # ---------------------------------------------------------------
+  release-production:
+    name: Release to production
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: write
+    steps:
+      - name: Download the tested artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-package
+          path: dist
+
+      - name: Create the GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
+
+      - name: Record the release
+        run: |
+          echo "Version : ${GITHUB_REF_NAME}"
+          echo "Commit  : ${GITHUB_SHA}"
+          echo "Build   : ${GITHUB_RUN_NUMBER}"
