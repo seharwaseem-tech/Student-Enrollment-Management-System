@@ -1,6 +1,7 @@
 """Admin course management: list, add, edit, soft delete and dashboard."""
 
 import sqlite3
+import math
 
 from flask import (
     Blueprint, flash, redirect, render_template, request, url_for
@@ -95,7 +96,7 @@ def add_course():
             error = "Please select a department."
         elif level not in ("BS", "MS", "PhD"):
             error = "Please select a valid level."
-        elif fee is None or fee < 0:
+        elif fee is None or not math.isfinite(fee) or fee < 0:
             error = "Fee must be zero or more."
         elif capacity is None or capacity <= 0:
             error = "Capacity must be at least 1."
@@ -155,7 +156,7 @@ def edit_course(course_id):
         capacity = request.form.get("capacity", type=int)
 
         error = None
-        if fee is None or fee < 0:
+        if fee is None or not math.isfinite(fee) or fee < 0:
             error = "Fee must be zero or more."
         elif capacity is None or capacity <= 0:
             error = "Capacity must be at least 1."
