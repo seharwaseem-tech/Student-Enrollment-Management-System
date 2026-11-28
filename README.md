@@ -1,4 +1,3 @@
-development
 # Student Enrollment Management System
 
 A web application where students enroll in courses by department and an admin
@@ -8,6 +7,7 @@ manages courses. Built with Python, Flask, SQLite, HTML and CSS.
 - Sign up, log in and log out, with separate admin and student roles
 - Admin: add, edit and soft delete courses, view dashboard statistics
 - Student: browse courses by department, enroll, view My Courses, drop a course
+- Student: view the enrollment history (current and dropped courses)
 
 ## Requirements
 - Python 3.11 or newer
@@ -36,24 +36,29 @@ pip install -r requirements-dev.txt
 pytest tests -q
 ```
 
-All 90 tests should pass.
+All 111 tests should pass.
 
 ## Project structure
 
 - `app.py`: starts the application
+- `config.py`: application settings
 - `database.py`: database connection and tables
 - `modules/auth_module/`: Module 1, authentication
 - `modules/course_module/`: Module 2, admin course management
-- `modules/student_module/`: Module 3, student enrollment
+- `modules/student_module/`: Module 3, student course search and enrollment
+- `modules/history_module/`: Module 4, student enrollment history
 - `templates/` and `static/`: shared pages and styles
+- `scripts/smoke_test.py`: smoke test used by the pipeline
 - `tests/`: automated tests
-- `.github/workflows/ci-cd.yml`: CI/CD pipeline
+- `.github/workflows/`: CI/CD pipeline (`staging.yaml` and `production.yaml`)
+- `CHANGELOG.md`: changes of every version
 
 ## Versions
 
-See `CHANGELOG.md`. Releases are created by pushing a tag such as `v1.0`.
+See `CHANGELOG.md`. Releases are created by pushing a tag such as `v2.0`.
+A new feature or module increases the MAJOR number, and a fix increases the
+MINOR number.
 
 ## Team
 
 Samia Sohail and Sehar Waseem
-

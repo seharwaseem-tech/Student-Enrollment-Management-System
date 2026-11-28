@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}My History{% endblock %}
+
+{% block content %}
+{% macro course_table(rows) %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Level</th>
+            <th>Fee</th>
+            <th>Enrolled on</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in rows %}
+        <tr>
+            <td>{{ c['course_code'] }}</td>
+            <td>
+                {{ c['course_name'] }}
+                {% if c['removed_by_admin'] %}
+                <br><small class="removed-note">Course removed by admin</small>
+                {% endif %}
+            </td>
+            <td>{{ c['department_name'] }}</td>
+            <td>{{ c['level'] }}</td>
+            <td>{{ "{:,.0f}".format(c['fee']) }}</td>
+            <td>{{ c['enrolled_at'][:10] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endmacro %}
+
+<div class="container container-wide">
+    <h1>My History</h1>
+
+    {% if not current and not dropped %}
+    <p class="empty-text">You have no enrollment history yet.</p>
+    {% else %}
+    <div class="history-section">
+        <h2>Current Courses ({{ current|length }})</h2>
+        {% if current %}
+        {{ course_table(current) }}
+        {% else %}
+        <p class="empty-text">You have no current courses.</p>
+        {% endif %}
+    </div>
+
+    <div class="history-section">
+        <h2>Dropped Courses ({{ dropped|length }})</h2>
+        {% if dropped %}
+        {{ course_table(dropped) }}
+        {% else %}
+        <p class="empty-text">You have not dropped any course.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <p>
+        <a class="btn-link" href="{{ url_for('student.my_courses') }}">My Courses</a>
+        <a class="btn-link" href="{{ url_for('student.catalog') }}">Browse Course Catalog</a>
+    </p>
+</div>
+{% endblock %}

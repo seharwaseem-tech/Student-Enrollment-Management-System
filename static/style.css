@@ -276,3 +276,14 @@ select {
 .data-table td:last-child {
     white-space: nowrap;
 }
+
+/* ---------- History page ---------- */
+.history-section h2 {
+    margin-top: 30px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e0d3c0;
+}
+
+.removed-note {
+    color: #a3342b;
+}
