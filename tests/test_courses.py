@@ -173,3 +173,10 @@ def test_dropped_enrollments_not_counted(admin_client):
     enroll_student(course_id=1, status="dropped")
     response = admin_client.get("/admin/courses")
     assert b"0 / 40" in response.data
+
+def test_nan_and_infinite_fee_rejected(admin_client):
+    """Fee must be a real, finite number (bug: nan and inf were accepted)."""
+    for bad_fee in ("nan", "inf"):
+        response = add_course(admin_client, code=f"BAD-{bad_fee}", fee=bad_fee)
+        assert b"Fee must be zero or more" in response.data
+    assert len(query("SELECT * FROM courses")) == 0
