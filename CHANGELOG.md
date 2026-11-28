@@ -3,6 +3,21 @@
 Versioning rule: a new feature or module increases the MAJOR number,
 and a bug fix increases the MINOR number.
 
+## v2.0 - November 29, 2026
+
+New module: Student Enrollment History (Module 4).
+
+### Added
+- My History page (/student/history) with current and dropped courses in separate sections
+- Courses removed by the admin stay in the history with the note "Course removed by admin"
+- My History link in the student navigation bar
+- 15 new tests: unit, integration and end-to-end tests across Modules 1 to 4
+
+### Known limits
+- The dropped section shows the enrollment date, not the drop date (the database does not store it)
+- Completed courses are not included (CR-007, deferred)
+- Admission criteria enforcement and restoring removed courses are deferred (CR-002, CR-006)
+
 ## v1.1 - November 28, 2026
 
 Minor release with server-side fee validation fix and workflow split.
