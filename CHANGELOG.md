@@ -3,6 +3,19 @@
 Versioning rule: a new feature or module increases the MAJOR number,
 and a bug fix increases the MINOR number.
 
+## v1.1 - November 28, 2026
+
+Minor release with server-side fee validation fix and workflow split.
+
+### Fixed
+- Reject `nan` and infinite (`inf`) values for course fee in add and edit
+  course routes (CR-004)
+
+### Changed
+- Split GitHub Actions workflow into `staging.yaml` and `production.yaml`
+  (CR-003)
+- Updated automated test suite to 91 passing tests (pytest)
+
 ## v1.0 - November 24, 2026
 
 First stable release (MVP).
