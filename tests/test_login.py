@@ -9,7 +9,12 @@ Test accounts (created by conftest.py):
     student@test.com / student123
     admin@test.com   / admin123
 """
- 
+
+
+import sqlite3
+import sys
+
+
 # ---------- Login ----------
  
 def test_login_success_shows_dashboard(client):
@@ -115,4 +120,38 @@ def test_unknown_page_shows_custom_404(client):
     # 2. Check: our own 404 page is shown
     assert response.status_code == 404
     assert b"Page not found" in response.data
- 
+
+
+# ---------- Validation and exception handling (BUG-001) ----------
+
+def test_login_with_empty_fields_is_rejected(client):
+    response = client.post(
+        "/login", data={"email": "", "password": ""}, follow_redirects=True
+    )
+
+    assert b"Email and password are required" in response.data
+
+
+def test_login_with_missing_fields_does_not_crash(client):
+    response = client.post("/login", data={}, follow_redirects=True)
+
+    assert response.status_code == 200
+    assert b"Email and password are required" in response.data
+
+
+def test_login_shows_database_error_message(client, monkeypatch):
+    auth_module = sys.modules[client.application.view_functions["auth.login"].__module__]
+
+    def broken_db():
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(auth_module, "get_db", broken_db)
+
+    response = client.post(
+        "/login",
+        data={"email": "student@test.com", "password": "student123"},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Something went wrong" in response.data
