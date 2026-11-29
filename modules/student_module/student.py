@@ -1,6 +1,7 @@
 """Module 3: student routes (course catalog, enroll, My Courses and drop)."""
 
 import sqlite3
+from contextlib import closing
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
@@ -15,6 +16,7 @@ student_bp = Blueprint(
 )
 
 LEVELS = ("BS", "MS", "PhD")
+DB_ERROR = "Something went wrong. Please try again."
 
 
 def get_connection():
@@ -76,10 +78,15 @@ def catalog():
         params.append(level)
     sql += " GROUP BY c.id ORDER BY c.course_code"
 
-    conn = get_connection()
-    courses = conn.execute(sql, params).fetchall()
-    departments = conn.execute("SELECT id, name FROM departments ORDER BY name").fetchall()
-    conn.close()
+    try:
+        with closing(get_connection()) as conn:
+            courses = conn.execute(sql, params).fetchall()
+            departments = conn.execute(
+                "SELECT id, name FROM departments ORDER BY name"
+            ).fetchall()
+    except sqlite3.Error:
+        flash(DB_ERROR, "error")
+        courses, departments = [], []
 
     return render_template(
         "student/catalog.html",
@@ -96,13 +103,16 @@ def catalog():
 def confirm_enroll(course_id):
     """Ask the student 'Are you sure?' before enrolling (nothing is saved here)."""
     student_id = session["user_id"]
-    conn = get_connection()
-    course = conn.execute(
-        "SELECT id, course_code, course_name, fee, capacity, is_active FROM courses WHERE id = ?",
-        (course_id,),
-    ).fetchone()
-    message = check_enrollment_rules(conn, student_id, course)
-    conn.close()
+    try:
+        with closing(get_connection()) as conn:
+            course = conn.execute(
+                "SELECT id, course_code, course_name, fee, capacity, is_active "
+                "FROM courses WHERE id = ?",
+                (course_id,),
+            ).fetchone()
+            message = check_enrollment_rules(conn, student_id, course)
+    except sqlite3.Error:
+        message = DB_ERROR
 
     if message:
         flash(message, "error")
@@ -116,23 +126,26 @@ def confirm_enroll(course_id):
 def enroll(course_id):
     """Enroll the logged-in student in a course (the 3 rules are checked first)."""
     student_id = session["user_id"]
-    conn = get_connection()
-    course = conn.execute(
-        "SELECT id, capacity, is_active FROM courses WHERE id = ?", (course_id,)
-    ).fetchone()
+    try:
+        with closing(get_connection()) as conn:
+            course = conn.execute(
+                "SELECT id, capacity, is_active FROM courses WHERE id = ?", (course_id,)
+            ).fetchone()
+            message = check_enrollment_rules(conn, student_id, course)
+            if not message:
+                conn.execute(
+                    "INSERT INTO enrollments (student_id, course_id, status) "
+                    "VALUES (?, ?, 'active')",
+                    (student_id, course_id),
+                )
+                conn.commit()
+    except sqlite3.Error:
+        message = DB_ERROR
 
-    message = check_enrollment_rules(conn, student_id, course)
     if message:
         flash(message, "error")
     else:
-        conn.execute(
-            "INSERT INTO enrollments (student_id, course_id, status) VALUES (?, ?, 'active')",
-            (student_id, course_id),
-        )
-        conn.commit()
         flash("Enrolled successfully.", "success")
-
-    conn.close()
     return redirect(url_for("student.catalog"))
 
 
@@ -141,21 +154,24 @@ def enroll(course_id):
 def my_courses():
     """List the courses the logged-in student is enrolled in."""
     student_id = session["user_id"]
-    conn = get_connection()
-    courses = conn.execute(
-        """
-        SELECT e.id AS enrollment_id, e.enrolled_at,
-               c.course_code, c.course_name, c.level, c.fee,
-               d.name AS department_name
-        FROM enrollments e
-        JOIN courses c ON c.id = e.course_id
-        JOIN departments d ON d.id = c.department_id
-        WHERE e.student_id = ? AND e.status = 'active'
-        ORDER BY c.course_code
-        """,
-        (student_id,),
-    ).fetchall()
-    conn.close()
+    try:
+        with closing(get_connection()) as conn:
+            courses = conn.execute(
+                """
+                SELECT e.id AS enrollment_id, e.enrolled_at,
+                       c.course_code, c.course_name, c.level, c.fee,
+                       d.name AS department_name
+                FROM enrollments e
+                JOIN courses c ON c.id = e.course_id
+                JOIN departments d ON d.id = c.department_id
+                WHERE e.student_id = ? AND e.status = 'active'
+                ORDER BY c.course_code
+                """,
+                (student_id,),
+            ).fetchall()
+    except sqlite3.Error:
+        flash(DB_ERROR, "error")
+        courses = []
     return render_template("student/my_courses.html", courses=courses)
 
 
@@ -164,17 +180,20 @@ def my_courses():
 def confirm_drop(enrollment_id):
     """Ask the student 'Are you sure?' before dropping a course."""
     student_id = session["user_id"]
-    conn = get_connection()
-    course = conn.execute(
-        """
-        SELECT e.id AS enrollment_id, c.course_code, c.course_name
-        FROM enrollments e
-        JOIN courses c ON c.id = e.course_id
-        WHERE e.id = ? AND e.student_id = ? AND e.status = 'active'
-        """,
-        (enrollment_id, student_id),
-    ).fetchone()
-    conn.close()
+    try:
+        with closing(get_connection()) as conn:
+            course = conn.execute(
+                """
+                SELECT e.id AS enrollment_id, c.course_code, c.course_name
+                FROM enrollments e
+                JOIN courses c ON c.id = e.course_id
+                WHERE e.id = ? AND e.student_id = ? AND e.status = 'active'
+                """,
+                (enrollment_id, student_id),
+            ).fetchone()
+    except sqlite3.Error:
+        flash(DB_ERROR, "error")
+        return redirect(url_for("student.my_courses"))
 
     if course is None:
         flash("Enrollment not found.", "error")
@@ -188,19 +207,23 @@ def confirm_drop(enrollment_id):
 def drop(enrollment_id):
     """Drop one of the student's own active enrollments (the record is kept)."""
     student_id = session["user_id"]
-    conn = get_connection()
-
-    enrollment = conn.execute(
-        "SELECT id FROM enrollments WHERE id = ? AND student_id = ? AND status = 'active'",
-        (enrollment_id, student_id),
-    ).fetchone()
+    try:
+        with closing(get_connection()) as conn:
+            enrollment = conn.execute(
+                "SELECT id FROM enrollments WHERE id = ? AND student_id = ? AND status = 'active'",
+                (enrollment_id, student_id),
+            ).fetchone()
+            if enrollment is not None:
+                conn.execute(
+                    "UPDATE enrollments SET status = 'dropped' WHERE id = ?", (enrollment_id,)
+                )
+                conn.commit()
+    except sqlite3.Error:
+        flash(DB_ERROR, "error")
+        return redirect(url_for("student.my_courses"))
 
     if enrollment is None:
         flash("Enrollment not found.", "error")
     else:
-        conn.execute("UPDATE enrollments SET status = 'dropped' WHERE id = ?", (enrollment_id,))
-        conn.commit()
         flash("Course dropped successfully.", "success")
-
-    conn.close()
     return redirect(url_for("student.my_courses"))

@@ -13,17 +13,53 @@ from database import get_db
 auth_bp = Blueprint("auth", __name__, template_folder="templates")
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-MIN_PASSWORD_LENGTH = 6
+MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 64
+MAX_NAME_LENGTH = 100
+MAX_EMAIL_LENGTH = 254
+SYMBOLS = "!@#$%^&*()_+-=[]{};':\"\\|,.<>/?`~"
+DB_ERROR = "Something went wrong. Please try again."
+
+# Each rule is (check, message). A password must pass every rule.
+PASSWORD_RULES = (
+    (lambda p: len(p) >= MIN_PASSWORD_LENGTH,
+     f"Password must be at least {MIN_PASSWORD_LENGTH} characters."),
+    (lambda p: len(p) <= MAX_PASSWORD_LENGTH,
+     f"Password must be at most {MAX_PASSWORD_LENGTH} characters."),
+    (lambda p: any(ch.isupper() for ch in p),
+     "Password must include at least 1 capital letter."),
+    (lambda p: any(ch.islower() for ch in p),
+     "Password must include at least 1 small letter."),
+    (lambda p: any(ch.isdigit() for ch in p),
+     "Password must include at least 1 number."),
+    (lambda p: any(ch in SYMBOLS for ch in p),
+     "Password must include at least 1 symbol (for example ! @ # $ %)."),
+    (lambda p: not any(ch.isspace() for ch in p),
+     "Password must not contain spaces."),
+)
 
 
-def validate_signup(name, email, password):
+def validate_password(password):
+    """Return the first broken password rule as a message, otherwise None."""
+    for passes, message in PASSWORD_RULES:
+        if not passes(password):
+            return message
+    return None
+
+
+def validate_signup(name, email, password, confirm_password=None):
     """Return an error message if the signup data is invalid, otherwise None."""
     if not name:
         return "Name is required."
-    if not EMAIL_PATTERN.match(email):
+    if len(name) > MAX_NAME_LENGTH:
+        return f"Name must be at most {MAX_NAME_LENGTH} characters."
+    if len(email) > MAX_EMAIL_LENGTH or not EMAIL_PATTERN.match(email):
         return "Please enter a valid email address."
-    if len(password) < MIN_PASSWORD_LENGTH:
-        return f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
+    password_error = validate_password(password)
+    if password_error:
+        return password_error
+    if confirm_password is not None and password != confirm_password:
+        return "Passwords do not match."
     return None
 
 
@@ -36,27 +72,27 @@ def signup():
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
 
-        error = validate_signup(name, email, password)
+        error = validate_signup(name, email, password, confirm_password)
         if error:
             flash(error, "error")
             return render_template("auth/signup.html")
 
-        if password != confirm_password:
-            flash("Passwords do not match.", "error")
-            return render_template("auth/signup.html")
-
-        conn = get_db()
         try:
-            conn.execute(
-                "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-                (name, email, generate_password_hash(password)),
-            )
-            conn.commit()
+            conn = get_db()
+            try:
+                conn.execute(
+                    "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
+                    (name, email, generate_password_hash(password)),
+                )
+                conn.commit()
+            finally:
+                conn.close()
         except sqlite3.IntegrityError:
             flash("This email is already registered.", "error")
             return render_template("auth/signup.html")
-        finally:
-            conn.close()
+        except sqlite3.Error:
+            flash(DB_ERROR, "error")
+            return render_template("auth/signup.html")
 
         flash("Account created successfully. Please log in.", "success")
         return redirect(url_for("auth.login"))
@@ -71,11 +107,21 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
-        conn = get_db()
-        user = conn.execute(
-            "SELECT * FROM users WHERE email = ?", (email,)
-        ).fetchone()
-        conn.close()
+        if not email or not password:
+            flash("Email and password are required.", "error")
+            return render_template("auth/login.html")
+
+        try:
+            conn = get_db()
+            try:
+                user = conn.execute(
+                    "SELECT * FROM users WHERE email = ?", (email,)
+                ).fetchone()
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            flash(DB_ERROR, "error")
+            return render_template("auth/login.html")
 
         if user is None or not check_password_hash(user["password"], password):
             flash("Invalid email or password.", "error")
@@ -96,7 +142,6 @@ def logout():
     session.clear()
     flash("You have been logged out.", "success")
     return redirect(url_for("auth.login"))
-
 
 
 @auth_bp.app_errorhandler(404)
