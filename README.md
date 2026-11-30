@@ -5,6 +5,7 @@ manages courses. Built with Python, Flask, SQLite, HTML and CSS.
 
 ## Features
 - Sign up, log in and log out, with separate admin and student roles
+- Sign-up needs a strong password (8 to 64 characters, capital letter, small letter, number, symbol, no spaces)
 - Admin: add, edit and soft delete courses, view dashboard statistics
 - Student: browse courses by department, enroll, view My Courses, drop a course
 - Student: view the enrollment history (current and dropped courses)
@@ -36,7 +37,7 @@ pip install -r requirements-dev.txt
 pytest tests -q
 ```
 
-All 111 tests should pass.
+All 138 tests should pass.
 
 ## Project structure
 

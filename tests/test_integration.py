@@ -23,13 +23,13 @@ def test_signup_then_login_works(client):
         data={
             "name": "Flow Student",
             "email": "flow@test.com",
-            "password": "secret123",
-            "confirm_password": "secret123",
+            "password": "Secret@123",
+            "confirm_password": "Secret@123",
         },
     )
     response = client.post(
         "/login",
-        data={"email": "flow@test.com", "password": "secret123"},
+        data={"email": "flow@test.com", "password": "Secret@123"},
         follow_redirects=True,
     )
 
@@ -44,13 +44,13 @@ def test_signup_email_in_capitals_can_login_in_small_letters(client):
         data={
             "name": "Flow Two",
             "email": "Flow2@Test.com",
-            "password": "secret123",
-            "confirm_password": "secret123",
+            "password": "Secret@123",
+            "confirm_password": "Secret@123",
         },
     )
     response = client.post(
         "/login",
-        data={"email": "flow2@test.com", "password": "secret123"},
+        data={"email": "flow2@test.com", "password": "Secret@123"},
         follow_redirects=True,
     )
 
@@ -65,13 +65,13 @@ def test_failed_signup_means_login_is_not_possible(client):
         data={
             "name": "Flow Three",
             "email": "flow3@test.com",
-            "password": "secret123",
+            "password": "Secret@123",
             "confirm_password": "different123",
         },
     )
     response = client.post(
         "/login",
-        data={"email": "flow3@test.com", "password": "secret123"},
+        data={"email": "flow3@test.com", "password": "Secret@123"},
         follow_redirects=True,
     )
 
@@ -187,13 +187,13 @@ def test_new_student_full_journey(client):
         data={
             "name": "New Student",
             "email": "journey@test.com",
-            "password": "secret123",
-            "confirm_password": "secret123",
+            "password": "Secret@123",
+            "confirm_password": "Secret@123",
         },
     )
     response = client.post(
         "/login",
-        data={"email": "journey@test.com", "password": "secret123"},
+        data={"email": "journey@test.com", "password": "Secret@123"},
         follow_redirects=True,
     )
 

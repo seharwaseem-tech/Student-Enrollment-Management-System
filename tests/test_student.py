@@ -9,6 +9,9 @@ import sqlite3
 
 import database
 
+import pytest
+
+from modules.student_module import student as student_module
 
 def add_course(code, name, department_id=1, capacity=30, is_active=1, level="BS"):
     """Put one course straight into the test database."""
@@ -448,3 +451,80 @@ def test_catalog_department_and_level_filters_work_together(student_client):
     assert b"CS Bachelor" in response.data
     assert b"Other Dept Bachelor" not in response.data
     assert b"CS Master" not in response.data
+
+
+def broken_connection():
+    """Pretend the database is not available."""
+    raise sqlite3.OperationalError("database is locked")
+
+
+def test_catalog_shows_error_when_database_fails(student_client, monkeypatch):
+    monkeypatch.setattr(student_module, "get_connection", broken_connection)
+
+    response = student_client.get("/student/courses")
+
+    assert response.status_code == 200
+    assert b"Something went wrong" in response.data
+
+
+def test_my_courses_shows_error_when_database_fails(student_client, monkeypatch):
+    monkeypatch.setattr(student_module, "get_connection", broken_connection)
+
+    response = student_client.get("/student/my-courses")
+
+    assert response.status_code == 200
+    assert b"Something went wrong" in response.data
+
+
+@pytest.mark.parametrize(
+    "method, url",
+    [
+        ("get", "/student/enroll/1/confirm"),
+        ("post", "/student/enroll/1"),
+        ("get", "/student/drop/1/confirm"),
+        ("post", "/student/drop/1"),
+    ],
+)
+def test_enroll_and_drop_do_not_crash_when_database_fails(
+    student_client, monkeypatch, method, url
+):
+    monkeypatch.setattr(student_module, "get_connection", broken_connection)
+
+    response = getattr(student_client, method)(url)
+
+    # a friendly redirect, not a 500 error page
+    assert response.status_code == 302
+
+
+def test_enroll_in_missing_course_shows_message(student_client):
+    response = student_client.post("/student/enroll/99999", follow_redirects=True)
+
+    assert response.status_code == 200
+    assert b"This course is not available" in response.data
+
+
+def test_enroll_with_zero_id_shows_message(student_client):
+    response = student_client.post("/student/enroll/0", follow_redirects=True)
+
+    assert b"This course is not available" in response.data
+
+
+def test_enroll_with_text_id_gives_404(student_client):
+    response = student_client.post("/student/enroll/abc")
+
+    assert response.status_code == 404
+
+
+def test_drop_missing_enrollment_shows_message(student_client):
+    response = student_client.post("/student/drop/99999", follow_redirects=True)
+
+    assert b"Enrollment not found" in response.data
+
+
+def test_catalog_ignores_text_department_id(student_client):
+    add_course("CS101", "Programming Basics")
+
+    response = student_client.get("/student/courses?department_id=abc")
+
+    assert response.status_code == 200
+    assert b"CS101" in response.data
