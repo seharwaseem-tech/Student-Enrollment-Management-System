@@ -3,6 +3,31 @@
 Versioning rule: a new feature or module increases the MAJOR number,
 and a bug fix increases the MINOR number.
 
+## v2.1 - November 30, 2026
+
+Bug fix release for sign-up, login and database error handling (BUG-001, CR-008).
+
+### Fixed
+- Sign-up accepted any password with 6 or more characters. New passwords now need
+  8 to 64 characters, a capital letter, a small letter, a number, a symbol and no
+  spaces. The name is limited to 100 characters and the e-mail to 254 characters.
+  The sign-up page shows the password rules.
+- Login did not check empty fields. It now shows a message if the e-mail or the
+  password is empty.
+- A database error in sign-up, login or in the student pages (catalog, enroll,
+  drop, My Courses and the two confirmation pages) could show a server error
+  page. These pages now show a clear message, and the database connection is
+  always closed.
+- A wrong course id or enrollment id now shows a clear message.
+
+### Notes
+- Existing users can still log in with their old password. The new password rules
+  apply to new sign-ups only.
+- The administrator account created by create_admin.py works as before.
+
+### Tests
+- 138 automated tests (pytest)
+
 ## v2.0 - November 29, 2026
 
 New module: Student Enrollment History (Module 4).
