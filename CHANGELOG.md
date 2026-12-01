@@ -3,6 +3,21 @@
 Versioning rule: a new feature or module increases the MAJOR number,
 and a bug fix increases the MINOR number.
 
+## v2.2 - December 1, 2026
+
+Bug fix release for simultaneous updates (BUG-002, CR-009).
+
+### Fixed
+- Two students pressing Enroll at the same moment could both take the last
+  seat of a course. The database is now locked first, so the second student
+  is told the course is full.
+- An admin lowering a course capacity at the same moment a student enrolled
+  could leave more students enrolled than seats. The course edit now locks
+  the database first.
+
+### Tests
+- 140 automated tests (pytest)
+
 ## v2.1 - November 30, 2026
 
 Bug fix release for sign-up, login and database error handling (BUG-001, CR-008).
