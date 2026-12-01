@@ -6,12 +6,15 @@ Every test has the same 2 steps:
     2. CHECK the result with assert
 """
 import sqlite3
-
-import database
+import threading
+import time
 
 import pytest
+from werkzeug.security import generate_password_hash
 
+import database
 from modules.student_module import student as student_module
+
 
 def add_course(code, name, department_id=1, capacity=30, is_active=1, level="BS"):
     """Put one course straight into the test database."""
@@ -528,3 +531,41 @@ def test_catalog_ignores_text_department_id(student_client):
 
     assert response.status_code == 200
     assert b"CS101" in response.data
+
+
+def test_two_students_cannot_take_the_last_seat_together(client, monkeypatch):
+    # a course with only 1 seat
+    conn = sqlite3.connect(database.DB_NAME)
+    conn.execute("INSERT INTO courses (course_code, course_name, department_id, level, fee, capacity, is_active) VALUES ('CS101','Basics',1,'BS',5000,1,1)")
+    course_id = conn.execute("SELECT id FROM courses WHERE course_code='CS101'").fetchone()[0]
+    conn.execute("INSERT INTO users (name,email,password,role) VALUES ('Two','two@test.com',?, 'student')", (generate_password_hash("Student@123"),))
+    conn.commit()
+    conn.close()
+
+    # make the rule check slow, so both requests are inside it at the same time
+    original = student_module.check_enrollment_rules
+
+    def slow_check(conn, student_id, course):
+        result = original(conn, student_id, course)
+        time.sleep(0.3)
+        return result
+
+    monkeypatch.setattr(student_module, "check_enrollment_rules", slow_check)
+
+    app = client.application
+    clients = []
+    for email, pw in (("student@test.com", "student123"), ("two@test.com", "Student@123")):
+        c = app.test_client()
+        c.post("/login", data={"email": email, "password": pw})
+        clients.append(c)
+
+    threads = [threading.Thread(target=c.post, args=(f"/student/enroll/{course_id}",)) for c in clients]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    conn = sqlite3.connect(database.DB_NAME)
+    count = conn.execute("SELECT COUNT(*) FROM enrollments WHERE course_id=? AND status='active'", (course_id,)).fetchone()[0]
+    conn.close()
+    assert count == 1
