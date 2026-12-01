@@ -128,6 +128,7 @@ def enroll(course_id):
     student_id = session["user_id"]
     try:
         with closing(get_connection()) as conn:
+            conn.execute("BEGIN IMMEDIATE")  # lock first: check and insert stay together
             course = conn.execute(
                 "SELECT id, capacity, is_active FROM courses WHERE id = ?", (course_id,)
             ).fetchone()
