@@ -1,7 +1,7 @@
 """Admin course management: list, add, edit, soft delete and dashboard."""
 
-import sqlite3
 import math
+import sqlite3
 
 from flask import (
     Blueprint, flash, redirect, render_template, request, url_for
@@ -61,6 +61,7 @@ def course_list():
         selected_department=department_id,
         selected_level=level,
     )
+
 
 @course_bp.route("/courses/add", methods=["GET", "POST"])
 @admin_required
@@ -130,11 +131,15 @@ def add_course():
     conn.close()
     return render_template("courses/add.html", departments=departments, form={})
 
+
 @course_bp.route("/courses/<int:course_id>/edit", methods=["GET", "POST"])
 @admin_required
 def edit_course(course_id):
     """Update fee and capacity of an active course."""
     conn = get_db()
+    if request.method == "POST":
+        conn.execute("BEGIN IMMEDIATE")
+
     course = conn.execute("""
         SELECT c.id, c.course_code, c.course_name, c.level,
                c.fee, c.capacity,
@@ -147,6 +152,8 @@ def edit_course(course_id):
     """, (course_id,)).fetchone()
 
     if course is None:
+        if request.method == "POST":
+            conn.rollback()
         conn.close()
         flash("Course not found.", "error")
         return redirect(url_for("courses.course_list"))
@@ -167,6 +174,7 @@ def edit_course(course_id):
             )
 
         if error:
+            conn.rollback()
             conn.close()
             flash(error, "error")
             return render_template("courses/edit.html", course=course)
@@ -183,6 +191,7 @@ def edit_course(course_id):
 
     conn.close()
     return render_template("courses/edit.html", course=course)
+
 
 @course_bp.route("/courses/<int:course_id>/delete", methods=["POST"])
 @admin_required
@@ -205,6 +214,7 @@ def delete_course(course_id):
 
     flash(f"Course {course['course_code']} has been removed.", "success")
     return redirect(url_for("courses.course_list"))
+
 
 @course_bp.route("/dashboard")
 @admin_required
