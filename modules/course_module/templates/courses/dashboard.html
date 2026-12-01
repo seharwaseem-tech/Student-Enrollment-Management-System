@@ -3,24 +3,162 @@
 {% block title %}Admin Dashboard{% endblock %}
 
 {% block content %}
-<div class="container container-wide">
-    <h1>Admin Dashboard</h1>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-number">{{ total_courses }}</div>
-            <div class="stat-label">Active Courses</div>
+<div class="admin-dashboard-page">
+
+    <div class="admin-dashboard-wrapper">
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+
+            <div class="dashboard-heading">
+                <span class="dashboard-eyebrow">ADMINISTRATION</span>
+
+                <h1>Dashboard Overview</h1>
+
+                <p>
+                    Welcome to your admin workspace. Manage courses
+                    and monitor student enrollment activity.
+                </p>
+            </div>
+
+            <div class="dashboard-header-icon">
+                <span>⚙️</span>
+            </div>
+
         </div>
-        <div class="stat-card">
-            <div class="stat-number">{{ total_enrolled_students }}</div>
-            <div class="stat-label">Enrolled Students</div>
+
+
+        <!-- Overview Section -->
+        <div class="dashboard-section-heading">
+            <div>
+                <h2>System Overview</h2>
+                <p>Here is a quick summary of your platform.</p>
+            </div>
+
+            <span class="overview-status">
+                <span class="status-dot"></span>
+                System Overview
+            </span>
         </div>
-        <div class="stat-card">
-            <div class="stat-number">{{ total_users }}</div>
-            <div class="stat-label">Total Users</div>
+
+
+        <!-- Statistics Cards -->
+        <div class="dashboard-stats-grid">
+
+            <!-- Courses Card -->
+            <div class="dashboard-stat-card courses-stat">
+
+                <div class="stat-card-top">
+                    <div class="stat-icon">📚</div>
+                    <span class="stat-category">ACADEMICS</span>
+                </div>
+
+                <div class="stat-number">{{ total_courses }}</div>
+
+                <h3>Active Courses</h3>
+
+                <p>Courses available in the system</p>
+
+            </div>
+
+
+            <!-- Enrolled Students Card -->
+            <div class="dashboard-stat-card students-stat">
+
+                <div class="stat-card-top">
+                    <div class="stat-icon">🎓</div>
+                    <span class="stat-category">ENROLLMENT</span>
+                </div>
+
+                <div class="stat-number">{{ total_enrolled_students }}</div>
+
+                <h3>Enrolled Students</h3>
+
+                <p>Total student course enrollments</p>
+
+            </div>
+
+
+            <!-- Users Card -->
+            <div class="dashboard-stat-card users-stat">
+
+                <div class="stat-card-top">
+                    <div class="stat-icon">👥</div>
+                    <span class="stat-category">COMMUNITY</span>
+                </div>
+
+                <div class="stat-number">{{ total_users }}</div>
+
+                <h3>Total Users</h3>
+
+                <p>Registered users on the platform</p>
+
+            </div>
+
         </div>
+
+
+        <!-- Quick Actions -->
+        <div class="dashboard-actions-section">
+
+            <div class="dashboard-section-heading">
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p>Access your frequently used management tools.</p>
+                </div>
+            </div>
+
+
+            <div class="dashboard-actions-grid">
+
+                <!-- Manage Courses -->
+                <div class="dashboard-action-card">
+
+                    <div class="action-icon">📖</div>
+
+                    <div class="action-content">
+                        <h3>Manage Courses</h3>
+
+                        <p>
+                            View, update and manage existing courses
+                            in the enrollment system.
+                        </p>
+
+                        <a href="/admin/courses">
+                            View Courses <span>→</span>
+                        </a>
+                    </div>
+
+                </div>
+
+
+                <!-- Add Course -->
+                <div class="dashboard-action-card">
+
+                    <div class="action-icon">＋</div>
+
+                    <div class="action-content">
+                        <h3>Add New Course</h3>
+
+                        <p>
+                            Create a new course and add its academic
+                            details to the system.
+                        </p>
+
+                        <a href="/admin/courses/add">
+                            Add Course <span>→</span>
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-    
 </div>
+
 {% endblock %}
