@@ -1,6 +1,9 @@
 """Module 4: student enrollment history (current and dropped courses)."""
 
-from flask import Blueprint, render_template, session
+import sqlite3
+from contextlib import closing
+
+from flask import Blueprint, flash, render_template, session
 
 from database import get_db
 from modules.auth_module.decorators import student_required
@@ -11,6 +14,8 @@ history_bp = Blueprint(
     url_prefix="/student",
     template_folder="templates",
 )
+
+DB_ERROR = "Something went wrong. Please try again."
 
 # No "is_active" filter here on purpose: a course removed by the admin (soft delete)
 # must stay visible in the history of the students who were enrolled in it.
@@ -48,7 +53,10 @@ def get_student_history(conn, student_id):
 @student_required
 def history():
     """Show the logged-in student's current courses and dropped courses."""
-    conn = get_db()
-    current, dropped = get_student_history(conn, session["user_id"])
-    conn.close()
+    try:
+        with closing(get_db()) as conn:
+            current, dropped = get_student_history(conn, session["user_id"])
+    except sqlite3.Error:
+        flash(DB_ERROR, "error")
+        current, dropped = [], []
     return render_template("history/history.html", current=current, dropped=dropped)

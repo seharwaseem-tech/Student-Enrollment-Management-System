@@ -3,6 +3,22 @@
 Versioning rule: a new feature or module increases the MAJOR number,
 and a bug fix increases the MINOR number.
 
+## v2.3 - December 1, 2026
+
+Code review and cleanup of the course and history modules (CR-010).
+
+### Changed
+- The course module (admin pages) and the history page now use a connection
+  that is always closed, even when an error happens
+- Database errors in the course module and the history page now show the
+  message "Something went wrong. Please try again." instead of a server error
+- Fee and capacity validation moved into one shared helper, and the add and
+  edit course code was split into smaller functions
+- Add course now checks that the selected department really exists
+
+### Tests
+- 140 automated tests (pytest)
+
 ## v2.2 - December 1, 2026
 
 Bug fix release for simultaneous updates (BUG-002, CR-009).
