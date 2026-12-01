@@ -21,6 +21,10 @@
                     Welcome, {{ session['name'] }}!
                 </h1>
 
+                <p class="dashboard-user-label">
+                    Dashboard: {{ session['name'] }} ({{ session['role'] }})
+                </p>
+
                 <p>
                     Your workspace is ready. Choose an option below
                     to continue managing your academic activities.
