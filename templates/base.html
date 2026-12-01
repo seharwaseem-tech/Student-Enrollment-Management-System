@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,22 +11,67 @@
 
     {% if session.get('role') == 'admin' %}
     <nav class="navbar">
-        <span class="nav-brand">Student Enrollment System</span>
-        <div class="nav-links">
-            <a href="/admin/dashboard">Dashboard</a>
-            <a href="/admin/courses">Courses</a>
-            <a href="/admin/courses/add">Add Course</a>
-            <a href="/logout">Logout ({{ session.get('name') }})</a>
+        <div class="nav-container">
+
+            <a href="/admin/dashboard" class="nav-brand">
+                <span class="nav-brand-icon">SE</span>
+                <span>Student Enrollment System</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="/admin/dashboard"
+                   class="nav-button {% if request.path == '/admin/dashboard' %}active{% endif %}">
+                    Dashboard
+                </a>
+
+                <a href="/admin/courses"
+                   class="nav-button {% if request.path == '/admin/courses' %}active{% endif %}">
+                    Courses
+                </a>
+
+                <a href="/admin/courses/add"
+                   class="nav-button {% if request.path == '/admin/courses/add' %}active{% endif %}">
+                    Add Course
+                </a>
+
+                <a href="/logout" class="nav-logout">
+                    Logout ({{ session.get('name') }})
+                </a>
+            </div>
+
         </div>
     </nav>
+
     {% elif session.get('role') == 'student' %}
     <nav class="navbar">
-        <span class="nav-brand">Student Enrollment System</span>
-        <div class="nav-links">
-            <a href="/student/courses">Course Catalog</a>
-            <a href="/student/my-courses">My Courses</a>
-            <a href="/student/history">My History</a>
-            <a href="/logout">Logout ({{ session.get('name') }})</a>
+        <div class="nav-container">
+
+            <a href="/dashboard" class="nav-brand">
+                <span class="nav-brand-icon">SE</span>
+                <span>Student Enrollment System</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="/student/courses"
+                   class="nav-button {% if request.path == '/student/courses' %}active{% endif %}">
+                    Course Catalog
+                </a>
+
+                <a href="/student/my-courses"
+                   class="nav-button {% if request.path == '/student/my-courses' %}active{% endif %}">
+                    My Courses
+                </a>
+
+                <a href="/student/history"
+                   class="nav-button {% if request.path == '/student/history' %}active{% endif %}">
+                    My History
+                </a>
+
+                <a href="/logout" class="nav-logout">
+                    Logout ({{ session.get('name') }})
+                </a>
+            </div>
+
         </div>
     </nav>
     {% endif %}
@@ -33,7 +79,9 @@
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
-                <div class="alert alert-{{ category }}">{{ message }}</div>
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
             {% endfor %}
         {% endif %}
     {% endwith %}
