@@ -3,16 +3,29 @@
 {% block title %}Confirm Enroll{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Enroll in Course</h1>
+<div class="sx-page">
+    <div class="sx-wrapper sx-narrow">
 
-    <p>Are you sure you want to enroll in
-        <strong>{{ course['course_code'] }} - {{ course['course_name'] }}</strong>
-        (fee {{ "{:,.0f}".format(course['fee']) }})?</p>
+        <div class="sx-header">
+            <div>
+                <span class="sx-eyebrow">STUDENT PORTAL</span>
+                <h1>Enroll in Course</h1>
+            </div>
+        </div>
 
-    <form method="POST" action="/student/enroll/{{ course['id'] }}" class="inline-form">
-        <button type="submit" class="btn-small btn-edit">Yes, enroll</button>
-    </form>
-    <a class="btn-link" href="/student/courses">Cancel</a>
+        <div class="sx-card sx-pad">
+            <p class="sx-card-text">Are you sure you want to enroll in
+                <strong>{{ course['course_code'] }} - {{ course['course_name'] }}</strong>
+                (fee {{ "{:,.0f}".format(course['fee']) }})?</p>
+
+            <div class="sx-actions">
+                <form method="POST" action="/student/enroll/{{ course['id'] }}" class="sx-form-inline">
+                    <button type="submit" class="sx-btn">Yes, enroll</button>
+                </form>
+                <a class="sx-btn-light" href="/student/courses">Cancel</a>
+            </div>
+        </div>
+
+    </div>
 </div>
 {% endblock %}

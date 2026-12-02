@@ -3,66 +3,94 @@
 {% block title %}Course Catalog{% endblock %}
 
 {% block content %}
-<div class="container container-wide">
-    <h1>Course Catalog</h1>
+<div class="sx-page">
+    <div class="sx-wrapper">
 
-    <form method="GET" action="{{ url_for('student.catalog') }}" class="filter-form">
-        <select name="department_id">
-            <option value="">All Departments</option>
-            {% for d in departments %}
-            <option value="{{ d['id'] }}" {% if d['id'] == selected_department %}selected{% endif %}>
-                {{ d['name'] }}
-            </option>
-            {% endfor %}
-        </select>
-        <select name="level">
-            <option value="">All Levels</option>
-            {% for l in levels %}
-            <option value="{{ l }}" {% if l == selected_level %}selected{% endif %}>{{ l }}</option>
-            {% endfor %}
-        </select>
-        <button type="submit">Filter</button>
-    </form>
+        <div class="sx-header">
+            <div>
+                <span class="sx-eyebrow">STUDENT PORTAL</span>
+                <h1>Course Catalog</h1>
+                <p>Browse the available courses and enroll in the ones you want.</p>
+            </div>
+            <a href="/student/my-courses" class="sx-btn">My Courses</a>
+        </div>
 
-    {% if courses %}
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Department</th>
-                <th>Level</th>
-                <th>Fee</th>
-                <th>Seats</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for c in courses %}
-            <tr>
-                <td>{{ c['course_code'] }}</td>
-                <td>{{ c['course_name'] }}</td>
-                <td>{{ c['department_name'] }}</td>
-                <td>{{ c['level'] }}</td>
-                <td>{{ "{:,.0f}".format(c['fee']) }}</td>
-                <td>
-                    {% if c['seats_left'] > 0 %}{{ c['seats_left'] }} seats left{% else %}Full{% endif %}
-                </td>
-                <td>
-                    {% if c['is_enrolled'] %}
-                    <strong>Enrolled</strong>
-                    {% elif c['seats_left'] > 0 %}
-                    <a href="/student/enroll/{{ c['id'] }}/confirm" class="btn-small btn-edit">Enroll</a>
-                    {% else %}
-                    -
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="empty-text">No active courses found.</p>
-    {% endif %}
+        <div class="sx-card sx-pad">
+            <form method="GET" action="{{ url_for('student.catalog') }}" class="sx-filter">
+                <div class="sx-field">
+                    <label for="department_id">Department</label>
+                    <select name="department_id" id="department_id">
+                        <option value="">All Departments</option>
+                        {% for d in departments %}
+                        <option value="{{ d['id'] }}" {% if d['id'] == selected_department %}selected{% endif %}>
+                            {{ d['name'] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="sx-field">
+                    <label for="level">Academic Level</label>
+                    <select name="level" id="level">
+                        <option value="">All Levels</option>
+                        {% for l in levels %}
+                        <option value="{{ l }}" {% if l == selected_level %}selected{% endif %}>{{ l }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="sx-btn">Filter</button>
+            </form>
+        </div>
+
+        <div class="sx-card">
+            {% if courses %}
+            <div class="sx-table-wrap">
+                <table class="sx-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Level</th>
+                            <th>Fee</th>
+                            <th>Seats</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in courses %}
+                        <tr>
+                            <td><span class="sx-code">{{ c['course_code'] }}</span></td>
+                            <td><strong class="sx-name">{{ c['course_name'] }}</strong></td>
+                            <td class="sx-muted">{{ c['department_name'] }}</td>
+                            <td><span class="sx-level">{{ c['level'] }}</span></td>
+                            <td>{{ "{:,.0f}".format(c['fee']) }}</td>
+                            <td>
+                                {% if c['seats_left'] > 0 %}<span class="sx-badge sx-badge-ok">{{ c['seats_left'] }} seats left</span>{% else %}<span class="sx-badge sx-badge-full">Full</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if c['is_enrolled'] %}
+                                <span class="sx-badge sx-badge-enrolled">Enrolled</span>
+                                {% elif c['seats_left'] > 0 %}
+                                <a href="/student/enroll/{{ c['id'] }}/confirm" class="sx-btn sx-btn-small">Enroll</a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="sx-empty">
+                <h3>No courses found</h3>
+                <p class="empty-text">No active courses found.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
 </div>
 {% endblock %}

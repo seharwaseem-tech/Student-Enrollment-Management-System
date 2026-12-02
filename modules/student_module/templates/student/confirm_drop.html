@@ -3,15 +3,28 @@
 {% block title %}Confirm Drop{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Drop Course</h1>
+<div class="sx-page">
+    <div class="sx-wrapper sx-narrow">
 
-    <p>Are you sure you want to drop
-        <strong>{{ course['course_code'] }} - {{ course['course_name'] }}</strong>?</p>
+        <div class="sx-header">
+            <div>
+                <span class="sx-eyebrow">STUDENT PORTAL</span>
+                <h1>Drop Course</h1>
+            </div>
+        </div>
 
-    <form method="POST" action="/student/drop/{{ course['enrollment_id'] }}" class="inline-form">
-        <button type="submit" class="btn-small btn-danger">Yes, drop course</button>
-    </form>
-    <a class="btn-link" href="/student/my-courses">Cancel</a>
+        <div class="sx-card sx-pad">
+            <p class="sx-card-text">Are you sure you want to drop
+                <strong>{{ course['course_code'] }} - {{ course['course_name'] }}</strong>?</p>
+
+            <div class="sx-actions">
+                <form method="POST" action="/student/drop/{{ course['enrollment_id'] }}" class="sx-form-inline">
+                    <button type="submit" class="sx-btn sx-btn-danger">Yes, drop course</button>
+                </form>
+                <a class="sx-btn-light" href="/student/my-courses">Cancel</a>
+            </div>
+        </div>
+
+    </div>
 </div>
 {% endblock %}
