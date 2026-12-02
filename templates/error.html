@@ -8,7 +8,11 @@
             <p class="sx-error-code">{{ code }}</p>
             <p class="sx-error-message">{{ message }}</p>
             <div class="sx-actions" style="justify-content: center;">
+                {% if session.get('role') %}
+                <a class="sx-btn" href="/dashboard">Back to dashboard</a>
+                {% else %}
                 <a class="sx-btn" href="{{ url_for('auth.login') }}">Back to login</a>
+                {% endif %}
             </div>
         </div>
     </div>
