@@ -3,6 +3,17 @@
 Versioning rule: a new feature or module increases the MAJOR number,
 and a bug fix increases the MINOR number.
 
+## v2.4 - December 2, 2026
+
+User interface redesign (CR-011).
+
+### Changed
+- New look for all pages: layout, colors, navigation bar, tables and forms
+- Same features and same behavior as v2.3, only the appearance changed
+
+### Tests
+- 140 automated tests (pytest)
+
 ## v2.3 - December 1, 2026
 
 Code review and cleanup of the course and history modules (CR-010).

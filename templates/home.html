@@ -372,7 +372,7 @@
         </div>
     </section>
 
-    
+    {% if not session.get('role') %}
     <!-- Choose Your Portal Section -->
     <section class="portal-section" id="portals">
 
@@ -442,6 +442,7 @@
         </div>
 
     </section>
+    {% endif %}
 
 
 
@@ -507,11 +508,11 @@
 
                 </div>
 
-                <h3>Student Management</h3>
+                <h3>Enroll and Drop</h3>
 
                 <p>
-                    Maintain student information and
-                    enrollment records efficiently.
+                    Students can enroll in a course 
+                    or drop it whenever they want.
                 </p>
 
             </div>
@@ -532,11 +533,11 @@
 
                 </div>
 
-                <h3>Department Search</h3>
+                <h3>Course Filters</h3>
 
                 <p>
-                    Discover available courses using
-                    department-wise search.
+                    Find courses by department
+                    and academic level
                 </p>
 
             </div>
