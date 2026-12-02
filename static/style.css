@@ -3597,3 +3597,563 @@ body {
     }
 }
 
+/* =====================================================
+   SHARED PAGES: Login, Sign Up, Error, Course Catalog,
+   My Courses, Confirm Enroll, Confirm Drop
+   (same colour theme as the landing page, classes start with sx-)
+   Paste this block at the END of style.css
+===================================================== */
+
+:root {
+    --dark: #183D36;
+    --teal: #527F70;
+    --sage: #DCE8DF;
+    --light-sage: #EDF3EE;
+    --background: #F8F8F3;
+    --white: #FFFFFF;
+    --text: #293B35;
+    --muted: #748078;
+    --border: #E1E8E1;
+    --gold: #B69A6B;
+    --danger: #B34D43;
+}
+
+
+/* ---------- Flash messages (used on every page) ---------- */
+
+.alert {
+    width: min(1250px, 90%);
+    margin: 18px auto 0;
+    padding: 13px 18px;
+    border: 1px solid;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    box-sizing: border-box;
+}
+
+.alert-success {
+    background: var(--light-sage);
+    border-color: #C9DCCD;
+    color: var(--dark);
+}
+
+.alert-error {
+    background: #FFF1EF;
+    border-color: #F2D9D5;
+    color: var(--danger);
+}
+
+
+/* ---------- Page layout ---------- */
+
+.sx-page {
+    min-height: calc(100vh - 70px);
+    padding: 45px 25px 60px;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.sx-wrapper {
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+.sx-narrow {
+    max-width: 620px;
+}
+
+.sx-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.sx-eyebrow {
+    color: var(--teal);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.sx-header h1 {
+    margin: 9px 0;
+    color: var(--dark);
+    font-size: 31px;
+}
+
+.sx-header p {
+    max-width: 560px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.sx-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(24, 61, 54, 0.035);
+    overflow: hidden;
+}
+
+.sx-pad {
+    padding: 25px;
+}
+
+.sx-card + .sx-card {
+    margin-top: 22px;
+}
+
+.sx-card-title {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 20px;
+}
+
+.sx-card-text {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ---------- Buttons ---------- */
+
+.sx-btn,
+.sx-btn-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.sx-btn {
+    background: var(--dark);
+    color: #FFFFFF;
+    border: none;
+}
+
+.sx-btn:hover {
+    background: var(--teal);
+    transform: translateY(-2px);
+}
+
+.sx-btn-light {
+    background: #FFFFFF;
+    color: var(--teal);
+    border: 1px solid var(--border);
+}
+
+.sx-btn-light:hover {
+    background: var(--light-sage);
+}
+
+.sx-btn-small {
+    min-height: 0;
+    padding: 7px 14px;
+    font-size: 12px;
+}
+
+.sx-btn-danger {
+    background: #FFF1EF;
+    color: var(--danger);
+    border: 1px solid #F2D9D5;
+}
+
+.sx-btn-danger:hover {
+    background: #FCE3DF;
+    transform: none;
+}
+
+.sx-form-inline {
+    margin: 0;
+    display: inline;
+}
+
+.sx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 24px;
+}
+
+
+/* ---------- Forms ---------- */
+
+.sx-form {
+    display: grid;
+    gap: 18px;
+}
+
+.sx-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sx-field label {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sx-field input,
+.sx-field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sx-field input:focus,
+.sx-field select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(82, 127, 112, 0.12);
+}
+
+.sx-hint {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sx-submit {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    background: var(--dark);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.sx-submit:hover {
+    background: var(--teal);
+    transform: translateY(-2px);
+}
+
+.sx-filter {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 18px;
+    align-items: end;
+}
+
+.sx-filter .sx-btn {
+    min-height: 46px;
+}
+
+
+/* ---------- Tables ---------- */
+
+.sx-table-wrap {
+    overflow-x: auto;
+}
+
+.sx-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.sx-table thead {
+    background: var(--light-sage);
+}
+
+.sx-table th {
+    padding: 16px 15px;
+    color: var(--dark);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.sx-table td {
+    padding: 17px 15px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.sx-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.sx-table tbody tr:hover {
+    background: #FAFCFA;
+}
+
+.sx-code {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: var(--light-sage);
+    color: var(--dark);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sx-name {
+    color: var(--dark);
+}
+
+.sx-muted {
+    color: var(--muted);
+}
+
+.sx-level {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: var(--light-sage);
+    color: var(--teal);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sx-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sx-badge-ok {
+    background: var(--light-sage);
+    color: var(--teal);
+}
+
+.sx-badge-full {
+    background: #FFF1EF;
+    color: var(--danger);
+}
+
+.sx-badge-enrolled {
+    background: var(--dark);
+    color: #FFFFFF;
+}
+
+.sx-empty {
+    padding: 50px 25px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.sx-empty h3 {
+    margin: 0 0 8px;
+    color: var(--dark);
+}
+
+
+/* ---------- Confirm pages ---------- */
+
+.sx-course-box {
+    margin: 0 0 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--light-sage);
+    color: var(--dark);
+    line-height: 1.7;
+}
+
+
+/* ---------- Error pages ---------- */
+
+.sx-error-code {
+    margin: 0;
+    color: var(--teal);
+    font-size: 70px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.sx-error-message {
+    margin: 8px 0 0;
+    color: var(--dark);
+    font-size: 18px;
+    text-align: center;
+}
+
+
+/* ---------- Login and Sign up ---------- */
+
+.sx-auth-page {
+    min-height: 100vh;
+    padding: 30px 20px 50px;
+    background: linear-gradient(115deg, #F8F8F3, #EDF3EE);
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+}
+
+.sx-auth-shell {
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+.sx-back {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: var(--teal);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.sx-back:hover {
+    color: var(--dark);
+    text-decoration: underline;
+}
+
+.sx-auth-card {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(24, 61, 54, 0.08);
+}
+
+.sx-auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    background: var(--dark);
+    color: #FFFFFF;
+    text-align: center;
+}
+
+.sx-auth-logo {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    border: 1px solid #91B5A7;
+    border-radius: 14px;
+}
+
+.sx-auth-logo svg {
+    width: 38px;
+    height: 38px;
+}
+
+.sx-auth-brand h2 {
+    margin: 0;
+    font-size: 30px;
+    letter-spacing: 1px;
+}
+
+.sx-auth-brand span {
+    display: block;
+    margin-top: 8px;
+    color: #C1D4CA;
+    font-size: 11px;
+    letter-spacing: 1px;
+    line-height: 1.6;
+}
+
+.sx-auth-note {
+    margin-top: 22px;
+    color: #D0DDD4;
+    font-size: 13px;
+}
+
+.sx-auth-form {
+    padding: 40px 38px;
+}
+
+.sx-auth-form h1 {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 27px;
+}
+
+.sx-auth-form > p {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.sx-auth-form > p.sx-switch {
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+.sx-switch a {
+    color: var(--teal);
+    font-weight: 600;
+}
+
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 800px) {
+    .sx-page {
+        padding: 30px 15px 45px;
+    }
+
+    .sx-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .sx-header h1 {
+        font-size: 26px;
+    }
+
+    .sx-filter {
+        grid-template-columns: 1fr;
+    }
+
+    .sx-auth-card {
+        grid-template-columns: 1fr;
+    }
+
+    .sx-auth-brand {
+        padding: 26px 20px;
+    }
+
+    .sx-auth-form {
+        padding: 28px 22px;
+    }
+}

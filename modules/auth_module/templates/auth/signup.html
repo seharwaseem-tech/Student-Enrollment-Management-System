@@ -3,26 +3,59 @@
 {% block title %}Sign Up{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Student Sign Up</h1>
+<div class="sx-auth-page">
+    <div class="sx-auth-shell">
 
-    <form method="POST" action="/signup">
-        <label for="name">Full Name</label>
-        <input type="text" id="name" name="name" maxlength="100" required>
+        <a href="/" class="sx-back">&larr; Back to home</a>
 
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" maxlength="254" required>
+        <div class="sx-auth-card">
 
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" minlength="8" maxlength="64" required>
-        <small>At least 8 characters, with 1 capital letter, 1 small letter, 1 number and 1 symbol (! @ # $ %). No spaces.</small>
+            <div class="sx-auth-brand">
+                <div class="sx-auth-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 8l9-5 9 5-9 5-9-5z"/>
+                        <path d="M5 10v7l7 4 7-4v-7"/>
+                        <path d="M3 14l9 5 9-5"/>
+                    </svg>
+                </div>
+                <h2>SCD</h2>
+                <span>STUDENT ENROLLMENT<br>MANAGEMENT SYSTEM</span>
+                <p class="sx-auth-note">Simple. Organized. Efficient.</p>
+            </div>
 
-        <label for="confirm_password">Confirm Password</label>
-        <input type="password" id="confirm_password" name="confirm_password" minlength="8" maxlength="64" required>
+            <div class="sx-auth-form">
+                <h1>Student Sign Up</h1>
+                <p>Create your student account.</p>
 
-        <button type="submit">Sign Up</button>
-    </form>
+                <form method="POST" action="/signup" class="sx-form">
+                    <div class="sx-field">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" maxlength="100" required>
+                    </div>
 
-    <p class="switch-text">Already have an account? <a href="/login">Login</a></p>
+                    <div class="sx-field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" maxlength="254" required>
+                    </div>
+
+                    <div class="sx-field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" minlength="8" maxlength="64" required>
+                        <span class="sx-hint">At least 8 characters, with 1 capital letter, 1 small letter, 1 number and 1 symbol (! @ # $ %). No spaces.</span>
+                    </div>
+
+                    <div class="sx-field">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" minlength="8" maxlength="64" required>
+                    </div>
+
+                    <button type="submit" class="sx-submit">Sign Up</button>
+                </form>
+
+                <p class="sx-switch">Already have an account? <a href="/login">Login</a></p>
+            </div>
+
+        </div>
+    </div>
 </div>
 {% endblock %}
