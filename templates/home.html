@@ -1,14 +1,630 @@
+
 {% extends "base.html" %}
 
-{% block title %}Welcome - Student Enrollment System{% endblock %}
+{% block title %}SCD | Student Enrollment Management System{% endblock %}
 
 {% block content %}
-<div style="text-align: center; margin-top: 60px;">
-    <h1>Student Enrollment Management System</h1>
-    <p>Browse courses, enroll in the ones you want, and manage your enrollments in one place.</p>
-    <p style="margin-top: 30px;">
-        <a href="/login" class="btn-small btn-edit">Login</a>
-        <a href="/signup" class="btn-small btn-edit">Sign up</a>
-    </p>
+
+<div class="landing-page">
+
+    <!-- GUEST NAVBAR -->
+    {% if not session.get('role') %}
+
+    <header class="landing-navbar">
+
+        <a href="/" class="landing-brand">
+            <div class="landing-logo">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 8l9-5 9 5-9 5-9-5z"/>
+                    <path d="M5 10v7l7 4 7-4v-7"/>
+                    <path d="M3 14l9 5 9-5"/>
+                </svg>
+            </div>
+
+            <div>
+                <h2>SCD</h2>
+                <span>STUDENT ENROLLMENT MANAGEMENT SYSTEM</span>
+            </div>
+        </a>
+
+        <nav class="landing-nav-links">
+            <a href="/" class="nav-current">Home</a>
+            <a href="#overview">Overview</a>
+            <a href="#features">Features</a>
+            <a href="/login" class="nav-login">Login</a>
+            <a href="/signup" class="nav-signup">Get Started ↗</a>
+        </nav>
+
+    </header>
+
+    {% endif %}
+
+
+    <!-- HERO SECTION -->
+    <section class="landing-hero" id="platform">
+
+        <!-- LEFT CONTENT -->
+        <div class="hero-left">
+
+            <div class="hero-label">
+                <span class="online-dot"></span>
+                STUDENT ENROLLMENT PLATFORM
+            </div>
+
+            <h1>
+                Simplifying Student
+                <span>Enrollment Management.</span>
+            </h1>
+
+            <p class="hero-text">
+                A centralized platform to manage courses,
+                explore departments and organize student
+                enrollment records efficiently.
+            </p>
+
+            <div class="hero-actions">
+
+                {% if session.get('role') == 'admin' %}
+
+                    <a href="/admin/dashboard" class="primary-action">
+                        Open Admin Dashboard →
+                    </a>
+
+                {% elif session.get('role') == 'student' %}
+
+                    <a href="/student/courses" class="primary-action">
+                        Explore Courses →
+                    </a>
+
+                {% else %}
+
+                    <a href="/login" class="primary-action">
+                        Access Your Account →
+                    </a>
+
+                    <a href="/signup" class="secondary-action">
+                        Create Account
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="hero-note">
+                <span>✓</span>
+                Simple. Organized. Efficient.
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE: STUDENT ACADEMIC ILLUSTRATION -->
+        <div class="hero-right">
+
+            <div class="visual-background-circle"></div>
+
+            <div class="academic-illustration">
+
+
+                <!-- ILLUSTRATION HEADER -->
+                <div class="academic-heading">
+
+                    <div class="academic-heading-icon">
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8">
+                            <path d="M4 5h16v14H4z"/>
+                            <path d="M8 9h8M8 13h6"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <span>YOUR STUDENT SPACE</span>
+                        <strong>Learn & Grow</strong>
+                    </div>
+
+                    <div class="academic-heading-mark">✦</div>
+
+                </div>
+
+
+                <!-- TOP ROW: SUBJECT CARDS -->
+                <div class="academic-subjects">
+
+                    <div class="subject-card subject-card-green">
+
+                        <span class="subject-symbol">01</span>
+
+                        <div>
+                            <strong>Computer Science</strong>
+                            <small>Explore new ideas</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="subject-card subject-card-cream">
+
+                        <span class="subject-symbol">02</span>
+
+                        <div>
+                            <strong>Mathematics</strong>
+                            <small>Build your knowledge</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MAIN STUDY DESK -->
+                <div class="study-desk-scene">
+
+
+                    <!-- BACKPACK -->
+                    <div class="academic-backpack">
+
+                        <div class="backpack-handle"></div>
+
+                        <div class="backpack-body">
+
+                            <div class="backpack-pocket"></div>
+
+                            <div class="backpack-pocket-line"></div>
+
+                        </div>
+
+                        <div class="backpack-side"></div>
+
+                    </div>
+
+
+                    <!-- BOOK STACK -->
+                    <div class="academic-books">
+
+                        <div class="academic-book book-one">
+                            <span></span>
+                        </div>
+
+                        <div class="academic-book book-two">
+                            <span></span>
+                        </div>
+
+                        <div class="academic-book book-three">
+                            <span></span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- OPEN NOTEBOOK -->
+                    <div class="academic-notebook">
+
+                        <div class="notebook-page notebook-left">
+
+                            <div class="notebook-title-line"></div>
+
+                            <div class="notebook-lines">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        <div class="notebook-page notebook-right">
+
+                            <div class="notebook-drawing">
+
+                                <svg viewBox="0 0 70 60" fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6">
+
+                                    <path d="M8 48h54"/>
+                                    <path d="M14 42l12-18 10 9 12-20 9 29"/>
+                                    <circle cx="26" cy="24" r="2"/>
+                                    <circle cx="36" cy="33" r="2"/>
+                                    <circle cx="48" cy="13" r="2"/>
+
+                                </svg>
+
+                            </div>
+
+                            <div class="notebook-lines">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        <div class="notebook-binding"></div>
+
+                    </div>
+
+
+                    <!-- PENCIL -->
+                    <div class="academic-pencil">
+
+                        <div class="pencil-tip"></div>
+                        <div class="pencil-body"></div>
+                        <div class="pencil-end"></div>
+
+                    </div>
+
+
+                    <!-- SMALL PLANT -->
+                    <div class="academic-plant">
+
+                        <div class="plant-leaves">
+                            <span class="leaf leaf-one"></span>
+                            <span class="leaf leaf-two"></span>
+                            <span class="leaf leaf-three"></span>
+                            <span class="leaf leaf-four"></span>
+                        </div>
+
+                        <div class="plant-pot"></div>
+
+                    </div>
+
+
+                    <!-- DESK BASE -->
+                    <div class="study-desk-base"></div>
+
+                </div>
+
+
+                <!-- BOTTOM ROW -->
+                <div class="academic-bottom-row">
+
+
+                    <!-- GRADUATION CAP -->
+                    <div class="graduation-card">
+
+                        <div class="graduation-cap">
+
+                            <svg viewBox="0 0 100 70" fill="none">
+
+                                <path d="M5 24L50 5L95 24L50 44L5 24Z"
+                                      fill="#527F70"/>
+
+                                <path d="M24 33V48C40 61 60 61 76 48V33"
+                                      fill="#183D36"/>
+
+                                <path d="M94 24V49"
+                                      stroke="#B69A6B"
+                                      stroke-width="3"
+                                      stroke-linecap="round"/>
+
+                                <circle cx="94" cy="52" r="4"
+                                        fill="#B69A6B"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div class="graduation-text">
+                            <strong>Keep Learning</strong>
+                            <small>Build your future</small>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ENROLLMENT NOTE -->
+                    <div class="academic-status">
+
+                        <div class="academic-status-icon">✓</div>
+
+                        <div>
+                            <strong>Stay Organized</strong>
+                            <small>Your academic journey</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DECORATIVE DETAILS -->
+                <div class="academic-decoration academic-decoration-one">
+                    ✦
+                </div>
+
+                <div class="academic-decoration academic-decoration-two">
+                    •
+                </div>
+
+                <div class="academic-decoration academic-decoration-three">
+                    ✧
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Overview Section -->
+    <section class="overview-section" id="overview">
+        <div class="overview-container">
+
+            <div class="overview-label">ABOUT OUR SYSTEM</div>
+
+            <h2>Everything You Need for a Better
+                <span>Learning Experience</span>
+            </h2>
+
+            <p>
+                Our Student Enrollment Management System provides
+                a simple and organized way for students to explore
+                available courses, enroll in their preferred subjects,
+                and manage their academic activities.
+            </p>
+
+            <p>
+                With an easy-to-use interface, students can view
+                course details, track their enrollments, and access
+                their academic information in one place.
+            </p>
+
+        </div>
+    </section>
+
+    {% if not session.get('role') %}
+    <!-- Choose Your Portal Section -->
+    <section class="portal-section" id="portals">
+
+        <div class="portal-container">
+
+            <!-- Section Heading -->
+            <div class="portal-heading">
+                <span>GET STARTED</span>
+
+                <h2>Choose Your Portal</h2>
+
+                <p>
+                    Select your role to access the system.
+                </p>
+            </div>
+
+            <!-- Portal Cards -->
+            <div class="portal-cards">
+
+                <!-- Student Portal Card -->
+                <div class="portal-card student-portal">
+
+                    <div class="portal-icon">
+                        🎓
+                    </div>
+
+                    <h3>Student Portal</h3>
+
+                    <p>
+                        Explore available courses, enroll in your
+                        preferred subjects, and manage your academic
+                        activities in one place.
+                    </p>
+
+                    <a href="{{ url_for('auth.login') }}"
+                    class="portal-btn">
+                        Student Login
+                    </a>
+
+                </div>
+
+
+                <!-- Admin Portal Card -->
+                <div class="portal-card admin-portal">
+
+                    <div class="portal-icon">
+                        🛡️
+                    </div>
+
+                    <h3>Admin Portal</h3>
+
+                    <p>
+                        Manage courses, monitor student enrollments,
+                        and maintain academic records through
+                        the administration portal.
+                    </p>
+
+                    <a href="{{ url_for('auth.login') }}"
+                    class="portal-btn">
+                        Admin Login
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+
+    <!-- FEATURES SECTION -->
+    <section class="landing-features" id="features">
+
+        <div class="features-heading">
+
+            <span>PLATFORM CAPABILITIES</span>
+
+            <h2>Everything You Need, In One Platform.</h2>
+
+            <p>
+                A streamlined solution for course administration
+                and student enrollment management.
+            </p>
+
+        </div>
+
+
+        <div class="landing-feature-grid">
+
+
+            <!-- COURSE MANAGEMENT -->
+            <div class="landing-card">
+
+                <div class="landing-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+
+                        <path d="M4 5h16v14H4z"/>
+                        <path d="M8 9h8M8 13h5"/>
+
+                    </svg>
+
+                </div>
+
+                <h3>Course Management</h3>
+
+                <p>
+                    Add, update and manage courses
+                    through a centralized system.
+                </p>
+
+            </div>
+
+
+            <!-- STUDENT MANAGEMENT -->
+            <div class="landing-card">
+
+                <div class="landing-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+
+                        <circle cx="9" cy="8" r="3"/>
+                        <path d="M3 20v-2a6 6 0 0112 0v2"/>
+                        <path d="M16 5a3 3 0 010 6"/>
+                        <path d="M18 14a5 5 0 013 5"/>
+
+                    </svg>
+
+                </div>
+
+                <h3>Enroll and Drop</h3>
+
+                <p>
+                    Students can enroll in a course 
+                    or drop it whenever they want.
+                </p>
+
+            </div>
+
+
+            <!-- DEPARTMENT SEARCH -->
+            <div class="landing-card">
+
+                <div class="landing-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+
+                        <circle cx="10.5" cy="10.5" r="6.5"/>
+                        <path d="m16 16 5 5"/>
+
+                    </svg>
+
+                </div>
+
+                <h3>Course Filters</h3>
+
+                <p>
+                    Find courses by department
+                    and academic level
+                </p>
+
+            </div>
+
+
+            <!-- ENROLLMENT TRACKING -->
+            <div class="landing-card">
+
+                <div class="landing-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+
+                        <path d="M5 3h14v18H5z"/>
+                        <path d="M8 8h8M8 12h8M8 16h5"/>
+
+                    </svg>
+
+                </div>
+
+                <h3>Enrollment Tracking</h3>
+
+                <p>
+                    Review enrolled courses and
+                    access enrollment history.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CALL TO ACTION SECTION -->
+    <section class="landing-cta">
+
+        <div>
+
+            <span>GET STARTED WITH SCD</span>
+
+            <h2>Manage Your Enrollment Smarter.</h2>
+
+            <p>
+                Access your account and explore the platform.
+            </p>
+
+        </div>
+
+
+        {% if session.get('role') == 'admin' %}
+
+            <a href="/admin/dashboard">
+                Go to Dashboard ↗
+            </a>
+
+        {% elif session.get('role') == 'student' %}
+
+            <a href="/student/courses">
+                Browse Courses ↗
+            </a>
+
+        {% else %}
+
+            <a href="/signup">
+                Create Your Account ↗
+            </a>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+
+        <div>
+            <strong>SCD</strong>
+            <span>Student Enrollment Management System</span>
+        </div>
+
+        <p>© 2026 SCD. All rights reserved.</p>
+
+        <span>Simplify. Organize. Manage.</span>
+
+    </footer>
+
 </div>
+
 {% endblock %}

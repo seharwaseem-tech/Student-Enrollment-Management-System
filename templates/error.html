@@ -2,9 +2,19 @@
 {% block title %}Error {{ code }}{% endblock %}
 
 {% block content %}
-<section class="auth-card glass">
-    <h2>{{ code }}</h2>
-    <p>{{ message }}</p>
-    <p class="auth-switch"><a href="{{ url_for('auth.login') }}">Back to login</a></p>
-</section>
+<div class="sx-page">
+    <div class="sx-wrapper sx-narrow">
+        <div class="sx-card sx-pad">
+            <p class="sx-error-code">{{ code }}</p>
+            <p class="sx-error-message">{{ message }}</p>
+            <div class="sx-actions" style="justify-content: center;">
+                {% if session.get('role') %}
+                <a class="sx-btn" href="/dashboard">Back to dashboard</a>
+                {% else %}
+                <a class="sx-btn" href="{{ url_for('auth.login') }}">Back to login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

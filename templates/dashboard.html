@@ -1,20 +1,208 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %}Dashboard | Student Enrollment System{% endblock %}
 
 {% block content %}
-<div class="container container-wide">
-    <h1>Dashboard: {{ session['name'] }} ({{ session['role'] }})</h1>
 
-    {% if session['role'] == 'student' %}
-    <p>Welcome! What would you like to do?</p>
-    <p><a class="btn-link" href="/student/courses">Browse Course Catalog</a></p>
-    <p><a class="btn-link" href="/student/my-courses">My Courses</a></p>
-    <p><a class="btn-link" href="/student/history">My History</a></p>
-    {% else %}
-    <p>Welcome! What would you like to do?</p>
-    <p><a class="btn-link" href="/admin/dashboard">Open Admin Dashboard</a></p>
-    <p><a class="btn-link" href="/admin/courses">Manage Courses</a></p>
-    {% endif %}
+<div class="main-dashboard-page">
+
+    <div class="main-dashboard-wrapper">
+
+        <!-- Welcome Header -->
+        <div class="main-dashboard-header">
+
+            <div class="main-dashboard-welcome">
+
+                <span class="main-dashboard-eyebrow">
+                    STUDENT ENROLLMENT SYSTEM
+                </span>
+
+                <h1>
+                    Welcome, {{ session['name'] }}!
+                </h1>
+
+                <p class="dashboard-user-label">
+                    Dashboard: {{ session['name'] }} ({{ session['role'] }})
+                </p>
+
+                <p>
+                    Your workspace is ready. Choose an option below
+                    to continue managing your academic activities.
+                </p>
+
+                <div class="dashboard-role-badge">
+                    <span class="role-status-dot"></span>
+                    {{ session['role']|title }} Account
+                </div>
+
+            </div>
+
+            <div class="main-dashboard-illustration">
+                {% if session['role'] == 'student' %}
+                    🎓
+                {% else %}
+                    🛡️
+                {% endif %}
+            </div>
+
+        </div>
+
+
+        <!-- Student Dashboard -->
+        {% if session['role'] == 'student' %}
+
+        <div class="main-dashboard-section">
+
+            <div class="main-dashboard-section-heading">
+                <h2>Your Academic Workspace</h2>
+
+                <p>
+                    Explore courses and keep track of your enrollment.
+                </p>
+            </div>
+
+
+            <div class="main-dashboard-action-grid">
+
+                <!-- Course Catalog -->
+                <div class="main-dashboard-action-card">
+
+                    <div class="main-dashboard-action-icon">
+                        📚
+                    </div>
+
+                    <h3>Course Catalog</h3>
+
+                    <p>
+                        Explore available courses, view course details
+                        and find subjects that match your academic goals.
+                    </p>
+
+                    <a href="/student/courses">
+                        Browse Courses <span>→</span>
+                    </a>
+
+                </div>
+
+
+                <!-- My Courses -->
+                <div class="main-dashboard-action-card">
+
+                    <div class="main-dashboard-action-icon">
+                        🎓
+                    </div>
+
+                    <h3>My Courses</h3>
+
+                    <p>
+                        View your enrolled courses and keep your
+                        academic selections organized.
+                    </p>
+
+                    <a href="/student/my-courses">
+                        View My Courses <span>→</span>
+                    </a>
+
+                </div>
+
+
+                <!-- My History -->
+                <div class="main-dashboard-action-card">
+
+                    <div class="main-dashboard-action-icon">
+                        📋
+                    </div>
+
+                    <h3>My History</h3>
+
+                    <p>
+                        Review your previous enrollment activities
+                        and access your enrollment history.
+                    </p>
+
+                    <a href="/student/history">
+                        View History <span>→</span>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Admin Dashboard -->
+        {% else %}
+
+        <div class="main-dashboard-section">
+
+            <div class="main-dashboard-section-heading">
+                <h2>Administration Workspace</h2>
+
+                <p>
+                    Manage courses and access your administrative tools.
+                </p>
+            </div>
+
+
+            <div class="main-dashboard-action-grid admin-dashboard-grid">
+
+                <!-- Admin Overview -->
+                <div class="main-dashboard-action-card">
+
+                    <div class="main-dashboard-action-icon">
+                        📊
+                    </div>
+
+                    <h3>Admin Dashboard</h3>
+
+                    <p>
+                        Access your administration overview and
+                        monitor the enrollment system.
+                    </p>
+
+                    <a href="/admin/dashboard">
+                        Open Dashboard <span>→</span>
+                    </a>
+
+                </div>
+
+
+                <!-- Manage Courses -->
+                <div class="main-dashboard-action-card">
+
+                    <div class="main-dashboard-action-icon">
+                        📖
+                    </div>
+
+                    <h3>Manage Courses</h3>
+
+                    <p>
+                        View, edit and manage the courses
+                        available in the enrollment system.
+                    </p>
+
+                    <a href="/admin/courses">
+                        Manage Courses <span>→</span>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- Footer Note -->
+        <div class="main-dashboard-footer">
+            <span>✓</span>
+            You are logged in to the Student Enrollment Management System.
+        </div>
+
+    </div>
+
 </div>
+
 {% endblock %}

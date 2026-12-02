@@ -1,29 +1,154 @@
 {% extends "base.html" %}
 
-{% block title %}Edit Course{% endblock %}
+{% block title %}Edit Course | Admin Panel{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Edit Course</h1>
 
-    <p class="course-info">
-        <strong>{{ course.course_code }}</strong> - {{ course.course_name }}<br>
-        {{ course.department }} ({{ course.level }})<br>
-        Currently enrolled: {{ course.enrolled }}
-    </p>
+<div class="edit-course-page">
 
-    <form method="POST" action="/admin/courses/{{ course.id }}/edit">
-        <label for="fee">Fee</label>
-        <input type="number" id="fee" name="fee" min="0" step="0.01"
-               value="{{ course.fee }}" required>
+    <div class="edit-course-wrapper">
 
-        <label for="capacity">Capacity</label>
-        <input type="number" id="capacity" name="capacity" min="1"
-               value="{{ course.capacity }}" required>
+        <!-- Page Heading -->
+        <div class="edit-course-header">
 
-        <button type="submit">Save Changes</button>
-    </form>
+            <div class="edit-course-heading">
+                <span>COURSE MANAGEMENT</span>
 
-    <p class="switch-text"><a href="/admin/courses">Back to courses</a></p>
+                <h1>Edit Course</h1>
+
+                <p>
+                    Update course fee and student capacity.
+                    Review the course details before saving.
+                </p>
+            </div>
+
+            <div class="edit-course-icon">
+                ✏️
+            </div>
+
+        </div>
+
+
+        <!-- Existing Course Information -->
+        <div class="edit-course-info-card">
+
+            <div class="edit-info-heading">
+                <div>
+                    <span class="edit-section-label">COURSE DETAILS</span>
+                    <h2>Current Course Information</h2>
+                </div>
+
+                <span class="course-code-badge">
+                    {{ course.course_code }}
+                </span>
+            </div>
+
+
+            <div class="edit-course-details">
+
+                <div class="edit-detail-item">
+                    <span>Course Name</span>
+                    <strong>{{ course.course_name }}</strong>
+                </div>
+
+                <div class="edit-detail-item">
+                    <span>Department</span>
+                    <strong>{{ course.department }}</strong>
+                </div>
+
+                <div class="edit-detail-item">
+                    <span>Academic Level</span>
+                    <strong>{{ course.level }}</strong>
+                </div>
+
+                <div class="edit-detail-item">
+                    <span>Currently Enrolled</span>
+                    <strong>{{ course.enrolled }} Students</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Edit Form Card -->
+        <div class="edit-course-form-card">
+
+            <div class="edit-form-heading">
+                <h2>Update Course Information</h2>
+
+                <p>
+                    Make changes to the following fields.
+                </p>
+            </div>
+
+
+            <form method="POST"
+                  action="/admin/courses/{{ course.id }}/edit"
+                  class="edit-course-form">
+
+                <!-- Course Fee -->
+                <div class="edit-course-field">
+                    <label for="fee">
+                        Course Fee
+                    </label>
+
+                    <input
+                        type="number"
+                        id="fee"
+                        name="fee"
+                        min="0"
+                        step="0.01"
+                        value="{{ course.fee }}"
+                        required
+                    >
+
+                    <small>Enter the updated course fee.</small>
+                </div>
+
+
+                <!-- Student Capacity -->
+                <div class="edit-course-field">
+                    <label for="capacity">
+                        Student Capacity
+                    </label>
+
+                    <input
+                        type="number"
+                        id="capacity"
+                        name="capacity"
+                        min="1"
+                        value="{{ course.capacity }}"
+                        required
+                    >
+
+                    <small>
+                        Enter the maximum number of students allowed.
+                    </small>
+                </div>
+
+
+                <!-- Form Actions -->
+                <div class="edit-course-actions">
+
+                    <a href="/admin/courses"
+                       class="edit-back-link">
+                        ← Back to Courses
+                    </a>
+
+                    <button type="submit"
+                            class="edit-save-button">
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
 </div>
+
 {% endblock %}

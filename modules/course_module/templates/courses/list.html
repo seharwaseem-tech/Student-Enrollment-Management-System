@@ -1,71 +1,245 @@
 {% extends "base.html" %}
 
-{% block title %}Manage Courses{% endblock %}
+{% block title %}Manage Courses | Admin Panel{% endblock %}
 
 {% block content %}
-<div class="container container-wide">
-    <h1>Courses</h1>
-    <p><a class="btn-link" href="/admin/courses/add">+ Add Course</a></p>
 
-    <form method="GET" action="/admin/courses" class="filter-form">
-        <select name="department_id">
-            <option value="">All Departments</option>
-            {% for d in departments %}
-            <option value="{{ d.id }}" {% if d.id == selected_department %}selected{% endif %}>
-                {{ d.name }}
-            </option>
-            {% endfor %}
-        </select>
+<div class="manage-courses-page">
 
-        <select name="level">
-            <option value="">All Levels</option>
-            {% for l in ["BS", "MS", "PhD"] %}
-            <option value="{{ l }}" {% if l == selected_level %}selected{% endif %}>{{ l }}</option>
-            {% endfor %}
-        </select>
+    <div class="manage-courses-wrapper">
 
-        <button type="submit">Filter</button>
-    </form>
+        <!-- Page Header -->
+        <div class="manage-courses-header">
 
-    {% if courses %}
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Department</th>
-                <th>Level</th>
-                <th>Fee</th>
-                <th>Enrolled / Capacity</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for c in courses %}
-            <tr>
-                <td>{{ c.course_code }}</td>
-                <td>{{ c.course_name }}</td>
-                <td>{{ c.department }}</td>
-                <td>{{ c.level }}</td>
-                <td>{{ "{:,.0f}".format(c.fee) }}</td>
-                <td>{{ c.enrolled }} / {{ c.capacity }}</td>
-                <td>
-                    <div class="action-buttons">
-                        <a href="/admin/courses/{{ c.id }}/edit" class="btn-small btn-edit">Edit</a>
-                        <form method="POST" action="/admin/courses/{{ c.id }}/delete"
-                              class="inline-form"
-                              onsubmit="return confirm('Remove {{ c.course_code }}? Existing student records will be kept.');">
-                            <button type="submit" class="btn-small btn-danger">Delete</button>
-                        </form>
-                    </div>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="empty-text">No active courses found.</p>
-    {% endif %}
+            <div class="manage-courses-heading">
+                <span>ACADEMIC MANAGEMENT</span>
+
+                <h1>Course Management</h1>
+
+                <p>
+                    View, organize and manage all courses
+                    available in the enrollment system.
+                </p>
+            </div>
+
+            <a href="/admin/courses/add" class="add-course-page-btn">
+                <span>＋</span> Add New Course
+            </a>
+
+        </div>
+
+
+        <!-- Filter Section -->
+        <div class="course-filter-card">
+
+            <div class="filter-heading">
+                <div class="filter-heading-icon">⌕</div>
+
+                <div>
+                    <h2>Find Courses</h2>
+                    <p>Filter courses by department or academic level.</p>
+                </div>
+            </div>
+
+
+            <form method="GET"
+                  action="/admin/courses"
+                  class="course-filter-form">
+
+                <div class="filter-field">
+                    <label for="department_id">Department</label>
+
+                    <select name="department_id" id="department_id">
+                        <option value="">All Departments</option>
+
+                        {% for d in departments %}
+                        <option
+                            value="{{ d.id }}"
+                            {% if d.id == selected_department %}selected{% endif %}
+                        >
+                            {{ d.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="filter-field">
+                    <label for="level">Academic Level</label>
+
+                    <select name="level" id="level">
+                        <option value="">All Levels</option>
+
+                        {% for l in ["BS", "MS", "PhD"] %}
+                        <option
+                            value="{{ l }}"
+                            {% if l == selected_level %}selected{% endif %}
+                        >
+                            {{ l }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="filter-buttons">
+                    <button type="submit" class="apply-filter-btn">
+                        Apply Filters
+                    </button>
+
+                    <a href="/admin/courses" class="reset-filter-btn">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- Course List Section -->
+        <div class="course-list-card">
+
+            <div class="course-list-header">
+                <div>
+                    <h2>Available Courses</h2>
+                    <p>Manage course information and enrollment capacity.</p>
+                </div>
+
+                <span class="course-list-label">
+                    COURSE DIRECTORY
+                </span>
+            </div>
+
+
+            {% if courses %}
+
+            <div class="course-table-wrapper">
+
+                <table class="manage-courses-table">
+
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Name</th>
+                            <th>Department</th>
+                            <th>Level</th>
+                            <th>Fee</th>
+                            <th>Enrollment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for c in courses %}
+
+                        <tr>
+
+                            <td>
+                                <span class="course-code">
+                                    {{ c.course_code }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong class="course-name">
+                                    {{ c.course_name }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                <span class="course-department">
+                                    {{ c.department }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="course-level">
+                                    {{ c.level }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong class="course-fee">
+                                    {{ "{:,.0f}".format(c.fee) }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                <div class="enrollment-info">
+                                    <strong>
+                                        {{ c.enrolled }} / {{ c.capacity }}
+                                    </strong>
+
+                                    <span>Students</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="course-action-buttons">
+
+                                    <a
+                                        href="/admin/courses/{{ c.id }}/edit"
+                                        class="course-edit-btn"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="/admin/courses/{{ c.id }}/delete"
+                                        class="course-delete-form"
+                                        onsubmit="return confirm('Remove {{ c.course_code }}? Existing student records will be kept.');"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="course-delete-btn"
+                                        >
+                                            Delete
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <!-- Empty State -->
+            <div class="courses-empty-state">
+
+                <div class="empty-state-icon">📚</div>
+
+                <h3>No Courses Found</h3>
+
+                <p>
+                    No active courses match your selected filters.
+                    Try changing the filters or add a new course.
+                </p>
+
+                <a href="/admin/courses/add">
+                    + Add New Course
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
 
 </div>
+
 {% endblock %}
