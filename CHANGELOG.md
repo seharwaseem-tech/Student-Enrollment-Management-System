@@ -3,6 +3,21 @@
 Versioning rule: a new feature or module increases the MAJOR number,
 and a bug fix increases the MINOR number.
 
+## v2.5 - December 3, 2026
+
+### Security & CI/CD
+- Removed hard-coded `SECRET_KEY` and default `ADMIN_PASSWORD` from `config.py` and `create_admin.py` (PR #45, commit `52ffee5`).
+- Added `reset_admin_password.py` utility script and `.env.example` environment template.
+- Updated `scripts/smoke_test.py` to require `ADMIN_PASSWORD` from the environment instead of using a hard-coded default.
+- Updated staging workflow (`staging.yml`) to generate per-run `SECRET_KEY` and `ADMIN_PASSWORD` secrets for admin creation and smoke testing (PR #46).
+
+### Database & Codebase Cleanup
+- Simplified `database.py` and `seed_departments.py` by removing unused admission criteria fields (`required_qualification`, `allowed_backgrounds`, `score_type`, `min_score`, `seats`, and `program_id`) to match the current active scope.
+- Removed the unused `seed_enrollment.py` helper script.
+
+### Tests
+- 140 automated tests (pytest)
+
 ## v2.4 - December 2, 2026
 
 User interface redesign (CR-011).

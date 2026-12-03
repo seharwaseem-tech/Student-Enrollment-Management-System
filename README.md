@@ -19,6 +19,8 @@ manages courses. Built with Python, Flask, SQLite, HTML and CSS.
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+set SECRET_KEY=your-secret-key
+set ADMIN_PASSWORD=your-admin-password
 python database.py
 python seed_departments.py
 python create_admin.py
@@ -27,8 +29,7 @@ python app.py
 
 Then open http://127.0.0.1:5000 in your browser.
 
-`create_admin.py` creates the admin account (see the file for the details).
-Change the admin password before any public deployment.
+See `.env.example` for the supported environment variables (`SECRET_KEY`, `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`). If they are not set, `config.py` and `create_admin.py` generate temporary random values for local development. Use `reset_admin_password.py` to update an existing admin password in the database.
 
 ## Run the tests
 
@@ -42,8 +43,12 @@ All 140 tests should pass.
 ## Project structure
 
 - `app.py`: starts the application
-- `config.py`: application settings
+- `config.py`: application settings (reads `SECRET_KEY` from the environment)
 - `database.py`: database connection and tables
+- `seed_departments.py`: seeds initial departments and program levels
+- `create_admin.py`: creates the initial admin account
+- `reset_admin_password.py`: updates the existing admin password in the database
+- `.env.example`: template listing environment variables
 - `modules/auth_module/`: Module 1, authentication
 - `modules/course_module/`: Module 2, admin course management
 - `modules/student_module/`: Module 3, student course search and enrollment
@@ -51,12 +56,12 @@ All 140 tests should pass.
 - `templates/` and `static/`: shared pages and styles
 - `scripts/smoke_test.py`: smoke test used by the pipeline
 - `tests/`: automated tests
-- `.github/workflows/`: CI/CD pipeline (`staging.yaml` and `production.yaml`)
+- `.github/workflows/`: CI/CD pipeline (`staging.yml` and `production.yml`)
 - `CHANGELOG.md`: changes of every version
 
 ## Versions
 
-See `CHANGELOG.md`. Releases are created by pushing a tag such as `v2.0`.
+See `CHANGELOG.md` (latest: `v2.5`). Releases are created by pushing a tag such as `v2.5`.
 A new feature or module increases the MAJOR number, and a fix increases the
 MINOR number.
 
