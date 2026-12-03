@@ -4,8 +4,13 @@ Smoke test for the Student Enrollment Management System.
 A smoke test is a quick check that the freshly started application works.
 Usage:  python scripts/smoke_test.py http://127.0.0.1:5000
 
-Admin login details can be changed with the environment variables
-ADMIN_EMAIL and ADMIN_PASSWORD (defaults: the account made by create_admin.py).
+Before running, set ADMIN_PASSWORD in the same terminal to the admin
+account's real password, for example:
+    PowerShell:  $env:ADMIN_PASSWORD = "your-admin-password"
+    Bash:        export ADMIN_PASSWORD="your-admin-password"
+ADMIN_EMAIL can also be set (default: admin@example.com).
+There is no default password: if ADMIN_PASSWORD is not set, the test
+stops with a clear error instead of failing the admin login checks.
 """
 import http.cookiejar
 import os
@@ -16,7 +21,13 @@ import urllib.request
 
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:5000"
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@example.com")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+if not ADMIN_PASSWORD:
+    print("ERROR: set ADMIN_PASSWORD in this terminal before running the smoke test,")
+    print("for example:")
+    print('  PowerShell:  $env:ADMIN_PASSWORD = "your-admin-password"')
+    print('  Bash:        export ADMIN_PASSWORD="your-admin-password"')
+    sys.exit(2)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
