@@ -104,6 +104,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Set staging secrets (fresh random values for this run only)
+        # The smoke test needs ADMIN_PASSWORD, and create_admin.py must
+        # use the SAME password, otherwise the smoke test cannot log in.
+        # Both values are generated once per run and shared with the
+        # later steps through $GITHUB_ENV. Staging is temporary, so no
+        # fixed password is stored anywhere.
+        run: |
+          echo "ADMIN_PASSWORD=$(python -c 'import secrets; print(secrets.token_hex(16))')" >> $GITHUB_ENV
+          echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_hex(32))')" >> $GITHUB_ENV
+
       - name: Create the staging database
         working-directory: staging/student-enrollment-system
         run: |
