@@ -37,7 +37,7 @@ pip install -r requirements-dev.txt
 pytest tests -q
 ```
 
-All 138 tests should pass.
+All 140 tests should pass.
 
 ## Project structure
 
